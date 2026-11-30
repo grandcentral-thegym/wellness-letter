@@ -53,7 +53,6 @@ def head(title, depth, guard=""):
 
 
 FOOT = f"""
-<div class="wrap"><div class="band"><img src="../assets/img/plaza.jpg" alt="밤의 그랜드센트럴 광장과 소나무" width="500" height="334" loading="lazy"></div></div>
 <footer class="foot"><div class="wrap">{SVG['lock']}<span>Members Only · {HOURS} · 문의 The Gym 데스크</span><span>Operated by Haevichi Hotels &amp; Resorts</span></div></footer>
 """
 
