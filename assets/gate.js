@@ -2,7 +2,7 @@
    Members pick their tenant and enter name and mobile number once per device, after agreeing to the privacy notice.
    The details are kept on the device and sent to the "회원" tab of the Google Sheet (apps_script/Code.gs). */
 window.TENANTS=["락앤락","밀러코리아","발렌티노코리아","법무법인(유한)지평","비아트리스","서민금융진흥원","엔카닷컴","웅진프리드라이프","절강화유코발트","포스코인터내셔널","피에스에셋","피유코어","한화라이프랩","현대오일터미널","현대캐피탈","BCG","CJ바이오사이언스","CJ웰케어","MUFG","PetroChina International","THE SG"];
-(()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec",IMG=new URL("img/gym-floor.jpg",document.currentScript.src).href;
+(()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec",IMG=new URL("img/building.jpg",document.currentScript.src).href;
 if(!T.length)return;
 let m=null;try{m=JSON.parse(localStorage.getItem(MK)||"null")}catch(e){}
 const save=()=>{try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
@@ -19,10 +19,10 @@ m=null;
 document.documentElement.classList.add("gated");
 addEventListener("DOMContentLoaded",()=>{
   const f=document.createElement("form");f.className="gate";f.noValidate=true;
-  f.innerHTML=`<img class="gate-img" src="${IMG}" alt="The Gym 전경" width="1400" height="788"><p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>
+  f.innerHTML=`<img class="gate-img" src="${IMG}" alt="해 질 녘의 그랜드센트럴 빌딩" width="700" height="800"><p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>
 <h1>회원 정보를 입력해 주세요</h1><p class="small">그랜드센트럴 입주사 회원을 위한 레터입니다. 처음 한 번만 입력하시면 됩니다.</p>
 <label class="glab">입주사<select class="inp" name="t"><option value="">입주사 선택</option></select></label>
-<label class="glab">성명<input class="inp" name="n" autocomplete="name" maxlength="20" placeholder="홍길동"></label>
+<label class="glab">성명<input class="inp" name="n" autocomplete="name" maxlength="30" placeholder="홍길동 / Gildong Hong"></label>
 <label class="glab">휴대폰 번호<input class="inp" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678"></label>
 <label class="agree"><input type="checkbox" name="a"><span>개인정보 수집·이용에 동의합니다. (필수)</span></label>
 <details class="gterms"><summary>수집·이용 내용 보기</summary>
@@ -39,9 +39,11 @@ addEventListener("DOMContentLoaded",()=>{
   f.p.addEventListener("input",()=>{const d=f.p.value.replace(/\D/g,"").slice(0,11);
     f.p.value=d.length<4?d:d.length<8?d.slice(0,3)+"-"+d.slice(3):d.slice(0,3)+"-"+d.slice(3,d.length-4)+"-"+d.slice(-4)});
   f.addEventListener("submit",async e=>{e.preventDefault();
-    const err=t=>{f.querySelector(".msg").textContent=t},name=f.n.value.trim(),phone=f.p.value.replace(/\D/g,"");
+    const err=t=>{f.querySelector(".msg").textContent=t},name=f.n.value.trim().replace(/\s+/g," "),phone=f.p.value.replace(/\D/g,"");
     if(!T.includes(f.t.value))return err("입주사를 선택해 주세요.");
     if(!name)return err("성명을 입력해 주세요.");
+    /* real names only: Korean 2–5 syllables, or English letters (spaces allowed) */
+    if(!/^[가-힣]{2,5}$/.test(name)&&!/^[A-Za-z]+(?:[ .'-]+[A-Za-z]+)*$/.test(name)||name.replace(/[^A-Za-z가-힣]/g,"").length<2)return err("성명을 한글 2~5자 또는 영문으로 입력해 주세요.");
     if(!/^01[016789]\d{7,8}$/.test(phone))return err("휴대폰 번호를 다시 확인해 주세요.");
     if(!f.a.checked)return err("개인정보 수집·이용에 동의해 주셔야 레터를 보실 수 있습니다.");
     m={tenant:f.t.value,name,phone,agreedAt:new Date().toISOString(),sent:false};save();

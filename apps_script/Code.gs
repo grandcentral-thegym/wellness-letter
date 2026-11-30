@@ -52,6 +52,10 @@ function phone_(v) {
   if (!/^01[016789]\d{7,8}$/.test(d)) return "";
   return d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4);
 }
+/* 성명: 한글 2~5자 또는 영문(띄어쓰기 허용)만 받습니다 */
+function validName_(n) {
+  return /^[가-힣]{2,5}$/.test(n) || (/^[A-Za-z]+(?:[ .'-]+[A-Za-z]+)*$/.test(n) && n.replace(/[^A-Za-z]/g, "").length >= 2);
+}
 function key_(name, tenant) { return (name + "|" + tenant).replace(/\s+/g, "").toLowerCase(); }
 
 function sheet_(month) {
@@ -70,8 +74,9 @@ function sheet_(month) {
 
 /* 입장할 때 받은 회원 정보(이름·입주사·휴대폰·동의 시각)를 "회원" 탭에 기록합니다. 같은 번호는 한 줄로 유지합니다. */
 function register_(d) {
-  const name = clean_(d.name, 20), tenant = clean_(d.tenant, 40), phone = phone_(d.phone);
+  const name = clean_(d.name, 30), tenant = clean_(d.tenant, 40), phone = phone_(d.phone);
   if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
+  if (!validName_(name)) return fail_("성명을 한글 2~5자 또는 영문으로 입력해 주세요.");
   if (!phone) return fail_("휴대폰 번호를 다시 확인해 주세요.");
   const agreed = clean_(d.agreedAt, 30);
   if (!agreed) return fail_("개인정보 수집·이용 동의가 필요합니다.");
@@ -128,7 +133,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action !== "status") return json_({ ok: true, service: "thegym-wellness-letter" });
   if (!CHALLENGES[p.month]) return fail_("알 수 없는 챌린지입니다.");
-  const name = clean_(p.name, 20), tenant = clean_(p.tenant, 40);
+  const name = clean_(p.name, 30), tenant = clean_(p.tenant, 40);
   if (!name || !tenant) return fail_("성함과 입주사가 필요합니다.");
   return json_(status_(p.month, name, tenant));
 }
@@ -140,7 +145,7 @@ function doPost(e) {
   const ch = CHALLENGES[d.month];
   if (!ch) return fail_("알 수 없는 챌린지입니다.");
 
-  const name = clean_(d.name, 20), tenant = clean_(d.tenant, 40);
+  const name = clean_(d.name, 30), tenant = clean_(d.tenant, 40);
   if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
 
   const t = today_();
