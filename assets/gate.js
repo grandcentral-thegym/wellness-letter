@@ -3,7 +3,7 @@
    then tenant · name · mobile number · privacy consent, then a member card is issued.
    The details are kept on the device and sent to the "회원" tab of the Google Sheet (apps_script/Code.gs). */
 window.TENANTS=["락앤락","밀러코리아","발렌티노코리아","법무법인(유한)지평","비아트리스","서민금융진흥원","엔카닷컴","웅진프리드라이프","절강화유코발트","포스코인터내셔널","피에스에셋","피유코어","한화라이프랩","현대오일터미널","현대캐피탈","BCG","CJ바이오사이언스","CJ웰케어","MUFG","PetroChina International","THE SG"];
-(()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec",IMG=new URL("img/building.jpg",document.currentScript.src).href;
+(()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec",IMG=new URL("img/tower.jpg",document.currentScript.src).href;
 if(!T.length)return;
 let m=null;try{m=JSON.parse(localStorage.getItem(MK)||"null")}catch(e){}
 const save=()=>{try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
@@ -56,7 +56,7 @@ m=null;
 document.documentElement.classList.add("gated");
 addEventListener("DOMContentLoaded",()=>{
   const L=nowLine(),g=document.createElement("div");g.className="gate";
-  g.innerHTML=`<div class="gate-bg"><img src="${IMG}" alt="해 질 녘의 그랜드센트럴 빌딩"></div>
+  g.innerHTML=`<div class="gate-bg"><img src="${IMG}" alt="해 질 녘 창마다 불이 켜진 그랜드센트럴 타워"></div>
 <div class="gate-top"><span class="lbl">Grand Central · The Gym</span><p class="gt-hello">${L.hello}</p><p class="gt-line">${L.open}</p>${L.ch?`<p class="gt-line">${esc(L.ch)}</p>`:""}</div>
 <form class="gate-card" novalidate>
 <p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>

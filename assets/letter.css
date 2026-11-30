@@ -423,3 +423,13 @@ html.gated body>*:not(.gate){display:none!important}
 .gate-top{padding-top:70px;background:linear-gradient(180deg,rgba(8,20,48,0) 0%,rgba(8,20,48,.62) 45%,rgba(8,20,48,.86) 100%);max-width:none;text-shadow:0 1px 10px rgba(0,10,30,.55)}
 .gate-top>*{max-width:412px;width:100%;margin-left:auto;margin-right:auto}
 @media (min-width:560px){.gate-top{background:none}}
+
+/* small photos used small: a closing band above the footer, and a blurred night view behind the member card */
+.band{margin-top:48px}
+.band img{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;object-position:50% 45%;background:var(--tint)}
+.band+*{margin-top:0}
+.wrap:has(.band)+.foot{margin-top:0;border-top:0}
+.gate-bg img{object-position:50% 22%;transform-origin:50% 30%}
+.mc-over{background:rgba(12,14,18,.5);overflow:hidden}
+.mc-over::before{content:"";position:absolute;inset:-24px;z-index:-1;background:linear-gradient(rgba(10,12,18,.55),rgba(10,12,18,.78)),url(img/city.jpg) center/cover;filter:blur(6px)}
+.mc-over>*{position:relative}

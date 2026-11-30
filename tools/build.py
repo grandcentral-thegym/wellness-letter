@@ -53,6 +53,7 @@ def head(title, depth, guard=""):
 
 
 FOOT = f"""
+<div class="wrap"><div class="band"><img src="../assets/img/plaza.jpg" alt="밤의 그랜드센트럴 광장과 소나무" width="500" height="334" loading="lazy"></div></div>
 <footer class="foot"><div class="wrap">{SVG['lock']}<span>Members Only · {HOURS} · 문의 The Gym 데스크</span><span>Operated by Haevichi Hotels &amp; Resorts</span></div></footer>
 """
 
@@ -117,7 +118,8 @@ def pt():
 
 def info(next_rows):
     return sheet("info", "Information", "이용 안내 · 다음 달 예고", "이용 안내와<br>다음 달 예고", "",
-                 dl([("운영 시간", HOURS, "주말·공휴일 휴관"), ("Break Time", BREAK, "")])
+                 '    <div class="hero"><img src="../assets/img/entrance.jpg" alt="그랜드센트럴 정문" width="500" height="352" loading="lazy"></div>\n'
+                 + dl([("위치", "그랜드센트럴 A동 4층", "서울시 중구 세종대로 14"), ("운영 시간", HOURS, "주말·공휴일 휴관"), ("Break Time", BREAK, "")])
                  + '\n    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows))
 
 
