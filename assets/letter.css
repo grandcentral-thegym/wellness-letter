@@ -488,3 +488,4 @@ html.gated body>*:not(.gate){display:none!important}
 .adm-tools .btn{padding:10px 14px;font-size:13px}
 .adm #aView{display:grid;gap:14px}
 @media (max-width:640px){.adm-tools{grid-template-columns:1fr 1fr}.adm-tools .inp{grid-column:1/-1}}
+.adm #aRows{display:grid;gap:14px}

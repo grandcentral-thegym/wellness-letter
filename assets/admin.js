@@ -35,19 +35,24 @@ function draw(){
   $("#aStats").innerHTML=`<div><dt>회원</dt><dd>${data.members.length}<small>명</small></dd></div><div><dt>참여 입주사</dt><dd>${tenants.size}<small>곳</small></dd></div><div><dt>인증</dt><dd>${ms.reduce((a,m)=>a+data.months[m].count,0)}<small>건</small></dd></div>`;
   $("#aTabs").innerHTML=[["members","회원"]].concat(ms.map(m=>[m,+m.slice(5)+"월 챌린지"])).map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===tab}" data-k="${k}">${l}</button>`).join("");
   const tools=`<div class="adm-tools"><input class="inp" id="aQ" placeholder="이름·입주사·번호로 찾기" value="${esc(q)}"><button type="button" class="btn ghost" id="aCsv">엑셀로 받기</button><button type="button" class="btn ghost" id="aRe">새로고침</button></div>`;
-  let html,exp;
+  let top="",exp;
   if(tab==="members"){
-    const head=["등록 시간","이름","입주사","휴대폰"],rows=data.members.slice().reverse().filter(hit);
     const by={};data.members.forEach(m=>by[m[2]]=(by[m[2]]||0)+1);
-    const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-    html=`<h3 class="sub-h">입주사별 회원</h3>${table(["입주사","회원 수"],top)}<h3 class="sub-h">회원 목록</h3>${tools}${table(head,rows)}`;exp=["회원",head,rows];
-  }else{
-    const M=data.months[tab],rows=M.rows.filter(hit),rec=M.recent.filter(hit);
-    html=`<h3 class="sub-h">${esc(M.title)} · 현황</h3>${tools}${table(M.head,rows)}<h3 class="sub-h">최근 인증 (최대 50건)</h3>${table(["시간","이름","입주사","구분","값","사진","확인","휴대폰"],rec,5)}`;exp=[tab+" 챌린지",M.head,rows];
+    top=`<h3 class="sub-h">입주사별 회원</h3>${table(["입주사","회원 수"],Object.entries(by).sort((a,b)=>b[1]-a[1]))}<h3 class="sub-h">회원 목록</h3>`;
+  }else top=`<h3 class="sub-h">${esc(data.months[tab].title)} · 현황</h3>`;
+  $("#aView").innerHTML=top+tools+`<div id="aRows"></div>`;
+  /* only the tables are redrawn while typing: the search box itself must stay in place,
+     otherwise Korean input breaks apart into separate letters (ㄱㅣㅁ) */
+  function rows(){
+    if(tab==="members"){const head=["등록 시간","이름","입주사","휴대폰"],r=data.members.slice().reverse().filter(hit);
+      $("#aRows").innerHTML=table(head,r);exp=["회원",head,r]}
+    else{const M=data.months[tab],r=M.rows.filter(hit),rec=M.recent.filter(hit);
+      $("#aRows").innerHTML=table(M.head,r)+`<h3 class="sub-h">최근 인증 (최대 50건)</h3>`+table(["시간","이름","입주사","구분","값","사진","확인","휴대폰"],rec,5);exp=[tab+" 챌린지",M.head,r]}
   }
-  $("#aView").innerHTML=html;$("#aAt").textContent=data.at+" 기준 · 인증 사진은 The Gym 구글 계정으로 로그인한 상태에서 열립니다.";
+  rows();
+  $("#aAt").textContent=data.at+" 기준 · 인증 사진은 The Gym 구글 계정으로 로그인한 상태에서 열립니다.";
   $("#aTabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.k;q="";draw()}));
-  const qi=$("#aQ");qi.addEventListener("input",()=>{q=qi.value.trim().toLowerCase();const p=qi.selectionStart;draw();const n=$("#aQ");n.focus();n.setSelectionRange(p,p)});
+  $("#aQ").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();rows()});
   $("#aCsv").addEventListener("click",()=>csv(...exp));
   $("#aRe").addEventListener("click",async()=>{try{const j=await load();if(j.ok){data=j;draw()}}catch(e){}});
 }
