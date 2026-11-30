@@ -37,17 +37,21 @@ function nowLine(){
   return {hello,open,ch};
 }
 
+window.GC_nowLine=nowLine;
+
 /* ---------- already a member: letter opens directly; the card stays reachable from the footer ---------- */
 if(m&&T.includes(m.tenant)&&m.name&&m.phone&&m.agreedAt){
   if(!m.sent&&API)send().catch(()=>{}); /* registration did not reach the sheet last time: try again quietly */
+  const logout=()=>{try{localStorage.removeItem(MK);localStorage.removeItem("gc-me")}catch(e){}location.reload()};
+  /* the member card opens from the greeting on the front page (assets/home.js) */
+  window.GC_showCard=()=>{
+    const o=document.createElement("div");o.className="mc-over";
+    o.innerHTML=cardHTML()+`<div class="mc-acts"><button type="button" class="btn" data-x>닫기</button></div>`;
+    o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove()});
+    document.body.appendChild(o)};
   addEventListener("DOMContentLoaded",()=>{const w=document.querySelector(".foot .wrap");if(!w)return;
-    const b=document.createElement("button");b.type="button";b.className="linkbtn";b.textContent="멤버 카드 보기";
-    b.addEventListener("click",()=>{
-      const o=document.createElement("div");o.className="mc-over";
-      o.innerHTML=cardHTML()+`<div class="mc-acts"><button type="button" class="btn" data-x>닫기</button><button type="button" class="linkbtn" data-r>정보 다시 입력</button></div>`;
-      o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove()});
-      o.querySelector("[data-r]").addEventListener("click",()=>{try{localStorage.removeItem(MK);localStorage.removeItem("gc-me")}catch(e){}location.reload()});
-      document.body.appendChild(o)});
+    const b=document.createElement("button");b.type="button";b.className="linkbtn";b.textContent="로그아웃";
+    b.addEventListener("click",()=>{if(confirm(m.name+" 님, 로그아웃하시겠습니까?\n다시 들어오실 때 회원 정보를 입력하시면 기록이 그대로 이어집니다."))logout()});
     w.appendChild(b)});
   return}
 
@@ -94,7 +98,7 @@ addEventListener("DOMContentLoaded",()=>{
     /* issue the member card, then open the letter */
     f.className="gate-card issued";
     f.innerHTML=`<span class="lbl">Welcome</span><h1>${esc(m.name)} 님, 환영합니다</h1>`+cardHTML()+
-      `<p class="small">멤버 카드가 발급되었습니다. 레터 맨 아래에서 언제든 다시 보실 수 있습니다.</p><button class="btn" type="button" id="gGo">레터 보기</button>`;
+      `<p class="small">멤버 카드가 발급되었습니다. 레터 첫 화면에서 성함을 누르면 다시 보실 수 있습니다.</p><button class="btn" type="button" id="gGo">레터 보기</button>`;
     g.scrollTo({top:g.scrollHeight});
     f.querySelector("#gGo").addEventListener("click",()=>location.reload())});
 });})();

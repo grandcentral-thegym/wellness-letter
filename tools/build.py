@@ -153,7 +153,14 @@ ISSUES = []
 
 # ---- 2027-01
 ISSUES.append(dict(
-    id="2027-01", no="01", hero=("gym-run.jpg", "창가에 러닝머신이 줄지어 선 The Gym"), ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"), month="January 2027", ko="1월호", theme="심혈관질환 예방",
+    id="2027-01", no="01", hero=("gym-run.jpg", "창가에 러닝머신이 줄지어 선 The Gym"), ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
+    tips=[("점심 식사 후 10분 걷기", "짧은 시간이라도 활동량을 늘리는 데 도움이 됩니다."),
+          ("엘리베이터 대신 계단", "무리하지 않는 속도로 심장을 깨워 보세요."),
+          ("한 시간에 한 번 일어나기", "오래 앉아 있었다면 잠시 일어나 몸을 움직여 주세요."),
+          ("5분 순환 루틴 한 번", "30초씩 열 동작, 타이머와 함께 따라 하실 수 있습니다."),
+          ("이번 주 유산소 3번", "가벼운 강도로 시작해 조금씩 늘려 가세요.")],
+    prizes=[("누적 거리 1–3위", "해비치 어메니티 (로션)", ""), ("완주자 추첨 5명", "그린라운지 아메리카노", "The Gym 명함 쿠폰으로 드립니다."),
+            ("발표", "2월 5일", "The Gym 데스크 앞 공지와 2월호에서 안내해 드립니다.")], month="January 2027", ko="1월호", theme="심혈관질환 예방",
     cert=dict(type="sum", unit="km", goal=50, label="오늘 달린 거리 (km)", photo=True),
     h1="새해 목표,<br>심혈관 건강부터 챙기세요",
     intro="추운 겨울에는 혈관이 수축하고 혈압이 오르기 쉬워 심장과 혈관의 부담이 커집니다. 거창한 목표보다, 하루하루 꾸준히 움직이는 습관부터 만들어 보세요.",
@@ -214,7 +221,14 @@ ISSUES.append(dict(
 
 # ---- 2027-02
 ISSUES.append(dict(
-    id="2027-02", no="02", hero=("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), ch=("2월 체지방 감량 챌린지", "2027-02-01", "2027-02-28"), month="February 2027", ko="2월호", theme="과일",
+    id="2027-02", no="02", hero=("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), ch=("2월 체지방 감량 챌린지", "2027-02-01", "2027-02-28"),
+    tips=[("과일은 디저트가 아닙니다", "밥·빵·면을 줄인 자리에 드세요."),
+          ("하루 2종류, 100g씩", "종류와 양을 정해 두고 드세요."),
+          ("운동을 마친 뒤 한 조각", "과일을 먹기 가장 좋은 때입니다."),
+          ("바나나에는 그릭 요거트", "탄수화물에 단백질을 더하는 조합입니다."),
+          ("사과에는 견과류", "식이섬유와 건강한 지방을 함께 드세요.")],
+    prizes=[("감량 달성자 추첨", "해비치 어메니티", "체지방량 2kg 감량을 달성하신 분 중에서 추첨합니다."),
+            ("발표", "3월 5일", "The Gym 데스크 앞 공지와 3월호에서 안내해 드립니다.")], month="February 2027", ko="2월호", theme="과일",
     cert=dict(type="pair", unit="kg", goal=2, label="체지방량 (kg)", photo=True),
     h1="과일은<br>건강식품일까요?",
     intro="과일에는 좋은 영양소가 많지만, 언제나 얼마든지 먹어도 되는 음식은 아닙니다. 이번 달에는 과일을 건강하게 먹는 방법을 알아봅니다.",
@@ -273,7 +287,15 @@ ISSUES.append(dict(
 
 # ---- 2027-03
 ISSUES.append(dict(
-    id="2027-03", no="03", hero=("gym-floor.jpg", "매트와 운동 기구가 놓인 The Gym 전경"), ch=("3월 유연성 챌린지", "2027-03-01", "2027-03-31"), month="March 2027", ko="3월호", theme="유연성",
+    id="2027-03", no="03", hero=("gym-floor.jpg", "매트와 운동 기구가 놓인 The Gym 전경"), ch=("3월 유연성 챌린지", "2027-03-01", "2027-03-31"),
+    tips=[("나비 자세 20–30초", "고관절 주변과 허벅지 안쪽을 풀어 줍니다. 2회 반복하세요."),
+          ("체전굴 20–30초", "허벅지 뒤쪽을 천천히 늘립니다. 반동은 주지 않습니다."),
+          ("코브라 자세 15–20초", "굽어 있던 가슴과 복부 앞쪽을 열어 줍니다."),
+          ("운동 전에는 동적 웜업", "정적 스트레칭은 운동을 마친 뒤에 하세요."),
+          ("통증 없는 범위에서", "매일 조금씩, 규칙적으로 하는 것이 좋습니다.")],
+    prizes=[("유연성 향상 상위 3명", "해비치 어메니티", "월 8회 이상 실천하고 시작 대비 향상도가 높은 분을 선정합니다."),
+            ("목표 달성자 추첨", "해비치 어메니티", ""),
+            ("발표", "4월 5일", "The Gym 데스크 앞 공지와 4월호에서 안내해 드립니다.")], month="March 2027", ko="3월호", theme="유연성",
     cert=dict(type="count", unit="회", goal=8, label="", photo=False),
     h1="유연성, 타고나는 게 아니라<br>만들어지는 겁니다",
     intro="오래 앉아 있는 생활과 부족한 신체활동은 근육과 관절의 움직임을 제한해 몸을 뻣뻣하게 만듭니다. 뻣뻣해진 몸을 깨우는 3월 건강 프로젝트를 시작합니다.",
@@ -335,6 +357,11 @@ def issue_page(it):
     tiles = "\n".join(
         f'    <button type="button" data-open="dlg-{k}"><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t}</b><span class="d">{d}</span></button>'
         for i, (k, lbl, t, d) in enumerate(it["tiles"], 1))
+    prizes = dl(it["prizes"])
+    tipjs = ",".join('["%s","%s"]' % t for t in it["tips"])
+    c0 = it["cert"]
+    homejs = ('\n<script>window.GC_TIPS=[%s];window.GC_CERT={type:"%s",unit:"%s",goal:%s};</script>\n<script src="../assets/home.js"></script>'
+              % (tipjs, c0["type"], c0["unit"], c0["goal"]))
     routine = ""
     if it.get("routine"):
         r = it["routine"]
@@ -353,21 +380,33 @@ def issue_page(it):
     guard += '<script>window.GC_CH={name:"%s",start:"%s",end:"%s"};</script>\n' % it["ch"]
     return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard) + f"""
 <main class="wrap">
-  <div class="hero"><img src="../assets/img/{it['hero'][0]}" alt="{it['hero'][1]}" width="1400" height="788"></div>
-  <section class="masthead">
-    <p class="mh-name">THE GYM</p>
-    <div class="mh-meta"><span class="lbl">Wellness Letter</span><span class="lbl">No. {it['no']}</span><span class="lbl">{it['month']}</span></div>
-    <h1 class="mh-head">{it['h1']}</h1>
-    <p class="intro">{it['intro']}</p>
+  <section class="cover">
+    <img src="../assets/img/{it['hero'][0]}" alt="{it['hero'][1]}" width="1400" height="788">
+    <div class="cover-txt">
+      <span class="lbl">The Gym · Wellness Letter · No. {it['no']} · {it['month']}</span>
+      <h1>{it['h1']}</h1>
+    </div>
+  </section>
+  <p class="hello" id="hello"></p>
+  <p class="intro">{it['intro']}</p>
+
+  <section class="today" aria-label="오늘">
+    <div class="td" id="tdCh"><span class="lbl">My Challenge</span><span class="td-t">{it['ch'][0]}</span><b id="tdChV">–</b><div class="bar"><i id="tdChBar" style="width:0"></i></div><span id="tdChS"></span><button type="button" class="linkbtn" id="tdGo">인증하러 가기</button></div>
+    <div class="td" id="tdGx"><span class="lbl">Next GX Class</span><span class="td-t">다음 GX 수업</span><b></b><span></span></div>
+    <div class="td" id="tdTip"><span class="lbl">Today&#8217;s Tip</span><span class="td-t">오늘의 한 가지</span><b></b><span></span></div>
   </section>
 
+  <div class="sec-head"><span class="lbl">In This Issue</span><span class="hint">이번 호 차례</span></div>
   <nav class="idx" aria-label="이번 호 차례">
 {tiles}
   </nav>
+
+  <div class="sec-head"><span class="lbl">Rewards</span><span class="hint">이달의 경품</span></div>
+{prizes}
 </main>
 """ + FOOT + "".join(it["sheets"]()) + f"""
 
-{routine}<script src="../assets/letter.js"></script>{certjs}
+{routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 </body></html>
 """)
 

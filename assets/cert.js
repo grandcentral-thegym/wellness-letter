@@ -39,6 +39,7 @@ function drawMe(){
   const e=q("#cEdit");if(e)e.addEventListener("click",()=>{q("#cName").value=me.name;q("#cTenant").value=me.tenant;me=null;st=null;drawMe();drawProg()});
 }
 function drawProg(){
+  window.GC_ST=st;document.dispatchEvent(new CustomEvent("gc-status")); /* the front page shows the same progress */
   const p=q("#cProg");
   if(!st){p.hidden=true;return}
   p.hidden=false;let big="",sub="",pct=0;
