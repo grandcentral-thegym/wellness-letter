@@ -9,9 +9,9 @@ const q=s=>box.querySelector(s);
 const esc=t=>{const d=document.createElement("div");d.textContent=t??"";return d.innerHTML};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString("ko-KR",{maximumFractionDigits:1});
 let me=null;try{me=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
-/* tenant confirmed at the entry gate (assets/gate.js); when present it is used as-is so the sheet gets one spelling per tenant */
-let gateTenant="";try{gateTenant=localStorage.getItem("gc-tenant")||""}catch(e){}
-if(gateTenant&&me)me.tenant=gateTenant;
+/* member registered at the entry gate (assets/gate.js): name · tenant · phone are used as-is and cannot be edited here */
+let member=null;try{member=JSON.parse(localStorage.getItem("gc-member")||"null")}catch(e){}
+if(member&&member.name&&member.tenant)me={name:member.name,tenant:member.tenant};else member=null;
 let st=null,busy=false;
 
 box.innerHTML=`
@@ -31,12 +31,11 @@ box.innerHTML=`
     <p class="small">성함·입주사·인증 기록은 챌린지 운영과 경품 안내에만 사용합니다.</p>
   </div>`;
 
-if(gateTenant){const t=q("#cTenant");t.value=gateTenant;t.readOnly=true}
 function msg(t,cls){const m=q("#cMsg");m.className="msg"+(cls?" "+cls:"");m.textContent=t}
 function drawMe(){
   const has=!!(me&&me.name&&me.tenant);
   q("#cWho").hidden=has;q("#cMe").hidden=!has;
-  if(has)q("#cMe").innerHTML=`${esc(me.name)} · ${esc(me.tenant)} <button type="button" class="linkbtn" id="cEdit">바꾸기</button>`;
+  if(has)q("#cMe").innerHTML=`${esc(me.name)} · ${esc(me.tenant)}`+(member?"":` <button type="button" class="linkbtn" id="cEdit">바꾸기</button>`);
   const e=q("#cEdit");if(e)e.addEventListener("click",()=>{q("#cName").value=me.name;q("#cTenant").value=me.tenant;me=null;st=null;drawMe();drawProg()});
 }
 function drawProg(){
@@ -70,9 +69,9 @@ function shrink(file){return new Promise((res,rej)=>{
 q("#cFile").addEventListener("change",e=>{const f=e.target.files[0];q("#cFileName").textContent=f?f.name:(C.photo?"인증 사진 찍기 · 고르기":"사진 추가 (선택)")});
 q("#cSend").addEventListener("click",async()=>{
   if(busy)return;
-  const name=me?me.name:q("#cName").value.trim(),tenant=gateTenant||(me?me.tenant:q("#cTenant").value.trim());
+  const name=me?me.name:q("#cName").value.trim(),tenant=me?me.tenant:q("#cTenant").value.trim();
   if(!name||!tenant)return msg("성함과 입주사를 모두 입력해 주세요.","err");
-  const body={month:C.month,name,tenant};
+  const body={month:C.month,name,tenant};if(member)body.phone=member.phone;
   if(C.type!=="count"){const v=parseFloat(q("#cVal").value);if(!isFinite(v)||v<=0)return msg("숫자로 입력해 주세요. 예: 5.2","err");body.value=v}
   if(C.type==="pair")body.kind=q("#cKind").value;
   const f=q("#cFile").files[0];

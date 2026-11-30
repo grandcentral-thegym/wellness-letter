@@ -4,6 +4,7 @@
  * 하는 일
  *  - 레터 사이트에서 올린 인증(이름·입주사·값·사진)을 이 스프레드시트의 "2027-01 인증" 같은 탭에 한 줄씩 기록합니다.
  *  - 사진은 구글 드라이브의 "TheGym_챌린지_인증사진" 폴더에 저장하고, 시트에는 링크를 남깁니다.
+ *  - 입장할 때 받은 회원 정보(이름·입주사·휴대폰·개인정보 동의 시각)를 "회원" 탭에 기록합니다.
  *  - 회원 본인의 진행 상황(누적 거리, 횟수 등)을 사이트에 돌려줍니다. 다른 회원의 정보는 보내지 않습니다.
  *
  * 설치 (처음 한 번)
@@ -31,7 +32,9 @@ const CHALLENGES = {
   "2027-03": { title: "TOUCH THE FLOOR!", type: "count", unit: "회", goal: 8, start: "2027-03-01", end: "2027-03-31", photo: false }
 };
 
-const HEADER = ["시간", "이름", "입주사", "구분", "값", "사진", "확인"];
+const HEADER = ["시간", "이름", "입주사", "구분", "값", "사진", "확인", "휴대폰"];
+const MEMBER_SHEET = "회원";
+const MEMBER_HEADER = ["등록 시간", "이름", "입주사", "휴대폰", "개인정보 동의 시각"];
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 
 /* ------------------------------------------------------------------ 공통 */
@@ -43,6 +46,12 @@ function fail_(msg) { return json_({ ok: false, error: msg }); }
 function clean_(v, max) {
   return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().replace(/^[=+\-@]+/, "").slice(0, max);
 }
+/* 휴대폰 번호: 숫자만 남겨 확인하고 010-1234-5678 꼴로 돌려줍니다 (하이픈이 있어야 시트에서 앞자리 0이 지워지지 않습니다) */
+function phone_(v) {
+  const d = String(v == null ? "" : v).replace(/\D/g, "");
+  if (!/^01[016789]\d{7,8}$/.test(d)) return "";
+  return d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4);
+}
 function key_(name, tenant) { return (name + "|" + tenant).replace(/\s+/g, "").toLowerCase(); }
 
 function sheet_(month) {
@@ -53,8 +62,39 @@ function sheet_(month) {
     sh = ss.insertSheet(name);
     sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]).setFontWeight("bold");
     sh.setFrozenRows(1);
+  } else if (!sh.getRange(1, HEADER.length).getValue()) {
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]).setFontWeight("bold");
   }
   return sh;
+}
+
+/* 입장할 때 받은 회원 정보(이름·입주사·휴대폰·동의 시각)를 "회원" 탭에 기록합니다. 같은 번호는 한 줄로 유지합니다. */
+function register_(d) {
+  const name = clean_(d.name, 20), tenant = clean_(d.tenant, 40), phone = phone_(d.phone);
+  if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
+  if (!phone) return fail_("휴대폰 번호를 다시 확인해 주세요.");
+  const agreed = clean_(d.agreedAt, 30);
+  if (!agreed) return fail_("개인정보 수집·이용 동의가 필요합니다.");
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return fail_("잠시 후 다시 시도해 주세요."); }
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sh = ss.getSheetByName(MEMBER_SHEET);
+    if (!sh) {
+      sh = ss.insertSheet(MEMBER_SHEET);
+      sh.getRange(1, 1, 1, MEMBER_HEADER.length).setValues([MEMBER_HEADER]).setFontWeight("bold");
+      sh.setFrozenRows(1);
+    }
+    const row = [new Date(), name, tenant, phone, agreed];
+    const n = sh.getLastRow();
+    const phones = n > 1 ? sh.getRange(2, 4, n - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    const at = phones.indexOf(phone);
+    if (at >= 0) sh.getRange(at + 2, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+    return json_({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function rows_(month) {
@@ -96,6 +136,7 @@ function doGet(e) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return fail_("요청을 읽지 못했습니다."); }
+  if (d.action === "register") return register_(d);
   const ch = CHALLENGES[d.month];
   if (!ch) return fail_("알 수 없는 챌린지입니다.");
 
@@ -145,7 +186,7 @@ function doPost(e) {
       const safe = (tenant + "_" + name).replace(/[\\/:*?"<>|]/g, "");
       link = folder.createFile(Utilities.newBlob(bytes, "image/jpeg", d.month + "_" + safe + "_" + stamp + ".jpg")).getUrl();
     }
-    sheet_(d.month).appendRow([new Date(), name, tenant, kind, value, link, mark]);
+    sheet_(d.month).appendRow([new Date(), name, tenant, kind, value, link, mark, phone_(d.phone)]);
     SpreadsheetApp.flush();
     return json_(status_(d.month, name, tenant));
   } finally {
