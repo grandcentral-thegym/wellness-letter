@@ -371,3 +371,4 @@ html.gated body>*:not(.gate){display:none!important}
 .clab select.inp{appearance:auto;padding:10px 0}
 #cert .row{grid-template-columns:1fr 1fr}
 #cert .kv dd small{margin-left:6px}
+.gate select.inp{appearance:auto;text-align:left;padding:12px 4px;font-size:16px;background:var(--white);border:1px solid var(--rule)}
