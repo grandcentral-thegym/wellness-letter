@@ -383,3 +383,11 @@ html.gated body>*:not(.gate){display:none!important}
 .gterms summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .gterms dl{margin:10px 0 0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;background:var(--tint);padding:12px}
 .gterms dt{color:var(--ink-2)}.gterms dd{margin:0}
+
+/* photos */
+.hero{margin-bottom:0}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--tint)}
+.hero+.masthead{border-top:0;padding-top:30px}
+.gate-img{display:block;width:calc(100% + 48px);max-width:none;margin:-32px -24px 8px;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--tint)}
+.gate{align-content:start}
+@media (min-width:480px){.gate{align-content:center}.gate-img{width:100%;margin:0 0 8px}}

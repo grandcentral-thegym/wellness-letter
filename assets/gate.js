@@ -2,7 +2,7 @@
    Members pick their tenant and enter name and mobile number once per device, after agreeing to the privacy notice.
    The details are kept on the device and sent to the "회원" tab of the Google Sheet (apps_script/Code.gs). */
 window.TENANTS=["락앤락","밀러코리아","발렌티노코리아","법무법인(유한)지평","비아트리스","서민금융진흥원","엔카닷컴","웅진프리드라이프","절강화유코발트","포스코인터내셔널","피에스에셋","피유코어","한화라이프랩","현대오일터미널","현대캐피탈","BCG","CJ바이오사이언스","CJ웰케어","MUFG","PetroChina International","THE SG"];
-(()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec";
+(()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec",IMG=new URL("img/gym-floor.jpg",document.currentScript.src).href;
 if(!T.length)return;
 let m=null;try{m=JSON.parse(localStorage.getItem(MK)||"null")}catch(e){}
 const save=()=>{try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
@@ -19,7 +19,7 @@ m=null;
 document.documentElement.classList.add("gated");
 addEventListener("DOMContentLoaded",()=>{
   const f=document.createElement("form");f.className="gate";f.noValidate=true;
-  f.innerHTML=`<p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>
+  f.innerHTML=`<img class="gate-img" src="${IMG}" alt="The Gym 전경" width="1400" height="788"><p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>
 <h1>회원 정보를 입력해 주세요</h1><p class="small">그랜드센트럴 입주사 회원을 위한 레터입니다. 처음 한 번만 입력하시면 됩니다.</p>
 <label class="glab">입주사<select class="inp" name="t"><option value="">입주사 선택</option></select></label>
 <label class="glab">성명<input class="inp" name="n" autocomplete="name" maxlength="20" placeholder="홍길동"></label>
