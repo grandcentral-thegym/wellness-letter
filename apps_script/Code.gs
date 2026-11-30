@@ -110,13 +110,13 @@ function rows_(month) {
 
 function day_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, "yyyy-MM-dd") : String(v).slice(0, 10); }
 
-/* 한 사람의 진행 상황. 휴대폰 번호가 같거나, 이름과 입주사가 같은 줄을 본인 기록으로 봅니다.
+/* 한 사람의 진행 상황. 입주사·이름·휴대폰 번호 세 가지가 모두 같은 줄만 본인 기록으로 봅니다
+   (같은 입주사에 같은 이름이 있어도 섞이지 않습니다).
    "제외"라고 적힌 줄은 세지 않습니다 (운영자가 "확인" 칸에 직접 적습니다). */
 function status_(month, name, tenant, phone) {
   const ch = CHALLENGES[month], k = key_(name, tenant), ph = phone_(phone);
   const mine = rows_(month).filter(function (r) {
-    if (String(r[6]) === "제외") return false;
-    return (ph && String(r[7]) === ph) || key_(String(r[1]), String(r[2])) === k;
+    return String(r[6]) !== "제외" && ph && String(r[7]) === ph && key_(String(r[1]), String(r[2])) === k;
   });
   const out = { ok: true, month: month, type: ch.type, unit: ch.unit, goal: ch.goal, count: mine.length };
   if (ch.type === "sum") {
@@ -139,6 +139,7 @@ function doGet(e) {
   if (!CHALLENGES[p.month]) return fail_("알 수 없는 챌린지입니다.");
   const name = clean_(p.name, 30), tenant = clean_(p.tenant, 40);
   if (!name || !tenant) return fail_("성함과 입주사가 필요합니다.");
+  if (!phone_(p.phone)) return fail_("휴대폰 번호가 필요합니다.");
   return json_(status_(p.month, name, tenant, p.phone));
 }
 
@@ -151,6 +152,7 @@ function doPost(e) {
 
   const name = clean_(d.name, 30), tenant = clean_(d.tenant, 40);
   if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
+  if (!phone_(d.phone)) return fail_("회원 정보가 필요합니다. 레터 맨 아래 '멤버 카드 보기'에서 정보를 다시 입력해 주세요.");
 
   const t = today_();
   let mark = "";
@@ -219,8 +221,8 @@ function buildSummaries() {
     if (!rows.length) return;
     const by = {};
     rows.forEach(function (r) {
-      const k = key_(String(r[1]), String(r[2]));
-      const p = by[k] || (by[k] = { name: r[1], tenant: r[2], n: 0, total: 0, first: "", last: "", days: {} });
+      const k = key_(String(r[1]), String(r[2])) + "|" + String(r[7]);
+      const p = by[k] || (by[k] = { name: r[1], tenant: r[2], phone: String(r[7]), n: 0, total: 0, first: "", last: "", days: {} });
       p.n++; p.total += Number(r[4]) || 0; p.days[day_(r[0])] = 1;
       if (r[3] === "시작") p.first = Number(r[4]);
       if (r[3] === "최종") p.last = Number(r[4]);
@@ -228,19 +230,19 @@ function buildSummaries() {
     let head, out;
     const people = Object.keys(by).map(function (k) { return by[k]; });
     if (ch.type === "sum") {
-      head = ["순위", "이름", "입주사", "인증 횟수", "누적 " + ch.unit, "달성"];
+      head = ["순위", "이름", "입주사", "휴대폰", "인증 횟수", "누적 " + ch.unit, "달성"];
       people.sort(function (a, b) { return b.total - a.total; });
-      out = people.map(function (p, i) { const t = Math.round(p.total * 10) / 10; return [i + 1, p.name, p.tenant, p.n, t, t >= ch.goal ? "완주" : ""]; });
+      out = people.map(function (p, i) { const t = Math.round(p.total * 10) / 10; return [i + 1, p.name, p.tenant, p.phone, p.n, t, t >= ch.goal ? "완주" : ""]; });
     } else if (ch.type === "pair") {
-      head = ["이름", "입주사", "시작 " + ch.unit, "최종 " + ch.unit, "변화", "달성"];
+      head = ["이름", "입주사", "휴대폰", "시작 " + ch.unit, "최종 " + ch.unit, "변화", "달성"];
       out = people.map(function (p) {
         const diff = p.first !== "" && p.last !== "" ? Math.round((p.last - p.first) * 10) / 10 : "";
-        return [p.name, p.tenant, p.first, p.last, diff, diff !== "" && -diff >= ch.goal ? "달성" : ""];
+        return [p.name, p.tenant, p.phone, p.first, p.last, diff, diff !== "" && -diff >= ch.goal ? "달성" : ""];
       });
     } else {
-      head = ["이름", "입주사", "실천 일수", "달성"];
-      out = people.map(function (p) { const n = Object.keys(p.days).length; return [p.name, p.tenant, n, n >= ch.goal ? "달성" : ""]; });
-      out.sort(function (a, b) { return b[2] - a[2]; });
+      head = ["이름", "입주사", "휴대폰", "실천 일수", "달성"];
+      out = people.map(function (p) { const n = Object.keys(p.days).length; return [p.name, p.tenant, p.phone, n, n >= ch.goal ? "달성" : ""]; });
+      out.sort(function (a, b) { return b[3] - a[3]; });
     }
     const name = month + " 요약";
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
