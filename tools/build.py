@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = pathlib.Path(__file__).resolve().parent
 SVG = {n: (PARTS / f"gc-{n}.svg.txt").read_text(encoding="utf8") for n in ("mark", "word", "lock")}
 
-# Link to the photo-proof upload form (e.g. a Google Form). Empty = "준비 중" notice is shown instead.
+# Web-app address of the Google Sheet backend (apps_script/Code.gs). Empty = "준비 중" notice is shown instead.
 CERT_URL = ""
 
 # Entry gate: members type their tenant company name before the letter is shown.
@@ -100,9 +100,8 @@ def parts(rows):
 
 
 def cert():
-    if CERT_URL:
-        return f'    <p><a class="btn" href="{CERT_URL}" target="_blank" rel="noopener">인증 사진 올리기</a></p>'
-    return '    <p class="notice">인증 사진 올리는 곳은 준비 중입니다. 열리기 전까지는 The Gym 데스크에 사진을 보여 주세요.</p>'
+    # Placeholder shown until CERT_URL is set; assets/cert.js replaces it with the upload form.
+    return '    <div class="panel" id="cert"><p class="notice">인증 사진 올리는 곳은 준비 중입니다. 열리기 전까지는 The Gym 데스크에 사진을 보여 주세요.</p></div>'
 
 
 def gx():
@@ -161,6 +160,7 @@ ISSUES = []
 # ---- 2027-01
 ISSUES.append(dict(
     id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방",
+    cert=dict(type="sum", unit="km", goal=50, label="오늘 달린 거리 (km)", photo=True),
     h1="새해 목표,<br>심혈관 건강부터 챙기세요",
     intro="추운 겨울에는 혈관이 수축하고 혈압이 오르기 쉬워 심장과 혈관의 부담이 커집니다. 거창한 목표보다, 하루하루 꾸준히 움직이는 습관부터 만들어 보세요.",
     tiles=[("letter", "Health Info", "겨울철 심장을<br>지키는 습관", "이달의 건강정보"),
@@ -221,6 +221,7 @@ ISSUES.append(dict(
 # ---- 2027-02
 ISSUES.append(dict(
     id="2027-02", no="02", month="February 2027", ko="2월호", theme="과일",
+    cert=dict(type="pair", unit="kg", goal=2, label="체지방량 (kg)", photo=True),
     h1="과일은<br>건강식품일까요?",
     intro="과일에는 좋은 영양소가 많지만, 언제나 얼마든지 먹어도 되는 음식은 아닙니다. 이번 달에는 과일을 건강하게 먹는 방법을 알아봅니다.",
     tiles=[("letter", "Health Info", "과일에 관한<br>불편한 진실", "이달의 건강정보"),
@@ -279,6 +280,7 @@ ISSUES.append(dict(
 # ---- 2027-03
 ISSUES.append(dict(
     id="2027-03", no="03", month="March 2027", ko="3월호", theme="유연성",
+    cert=dict(type="count", unit="회", goal=8, label="", photo=False),
     h1="유연성, 타고나는 게 아니라<br>만들어지는 겁니다",
     intro="오래 앉아 있는 생활과 부족한 신체활동은 근육과 관절의 움직임을 제한해 몸을 뻣뻣하게 만듭니다. 뻣뻣해진 몸을 깨우는 3월 건강 프로젝트를 시작합니다.",
     tiles=[("letter", "Health Info", "유연성,<br>왜 관리할까요", "이달의 건강정보 · Q&amp;A"),
@@ -321,6 +323,7 @@ ISSUES.append(dict(
               + plan([("참가 등록", ["The Gym 데스크에서 참가 신청", "성함과 소속 입주사를 적어 주세요", "등록 후 최초 측정 일정을 안내해 드립니다"]),
                       ("측정과 기록", ["시작일: 운영자 입회하에 최초 측정과 사진 촬영", "진행 기간: 스트레칭 실천과 참여 횟수 체크", "종료일: 같은 방법으로 최종 측정과 사진 촬영"]),
                       ("목표 달성 확인", ["월 8회 이상 실천한 회원 중 최초 측정 참여자를 확인합니다", "시작 대비 유연성 향상도가 높은 회원 3명을 선정합니다", "목표 달성 회원 중 추첨으로 해비치 어메니티를 드립니다"])])
+              + "\n" + cert()
               + '\n    <h3 class="sub-h">측정 기준</h3>\n'
               + dl([("동작", "스탠딩 포워드 벤드", "양발을 모으고 무릎을 편 상태에서 상체를 앞으로 숙입니다."),
                     ("측정 항목", "손끝과 바닥 사이 거리 (cm)", "손바닥이 바닥에 닿으면 목표 달성으로 기록합니다."),
@@ -343,6 +346,11 @@ def issue_page(it):
         r = it["routine"]
         steps = ",".join('{t:"%s",mv:[%s]}' % (t, ",".join(f'"{m}"' for m in mv)) for t, mv in r["steps"])
         routine = f'<script>window.ROUTINE={{sec:{r["sec"]},steps:[{steps}]}};</script>\n'
+    certjs = ""
+    if CERT_URL and it.get("cert"):
+        c = it["cert"]
+        certjs = ('\n<script>window.CERT={url:"%s",month:"%s",type:"%s",unit:"%s",goal:%s,label:"%s",photo:%s};</script>\n'
+                  '<script src="../assets/cert.js"></script>') % (CERT_URL, it["id"], c["type"], c["unit"], c["goal"], c["label"], "true" if c["photo"] else "false")
     # A future issue is not shown yet: send the visitor to the current one. Add ?preview to the address to look ahead.
     guard = ('<script>(()=>{const d=new Date(),now=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");'
              'try{if(/[?&]preview/.test(location.search))sessionStorage.setItem("gc-preview","1");'
@@ -363,7 +371,7 @@ def issue_page(it):
 </main>
 """ + FOOT + "".join(it["sheets"]()) + f"""
 
-{routine}<script src="../assets/letter.js"></script>
+{routine}<script src="../assets/letter.js"></script>{certjs}
 </body></html>
 """)
 

@@ -363,3 +363,11 @@ html.gated body>*:not(.gate){display:none!important}
 .gate h1{margin:18px 0 0;font-family:var(--f-serif);font-weight:300;font-size:22px;line-height:1.5}
 .gate .inp{width:100%;text-align:center;margin-top:10px}
 .gate .btn{width:100%}
+
+/* challenge proof upload */
+#cert .notice{margin:0}
+#cert:has(>.notice){padding:0;border:0;background:none}
+.clab{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.clab select.inp{appearance:auto;padding:10px 0}
+#cert .row{grid-template-columns:1fr 1fr}
+#cert .kv dd small{margin-left:6px}

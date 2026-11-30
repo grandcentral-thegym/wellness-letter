@@ -1,0 +1,217 @@
+/**
+ * The Gym 웰니스 레터 — 챌린지 인증 백엔드 (Google Apps Script)
+ *
+ * 하는 일
+ *  - 레터 사이트에서 올린 인증(이름·입주사·값·사진)을 이 스프레드시트의 "2027-01 인증" 같은 탭에 한 줄씩 기록합니다.
+ *  - 사진은 구글 드라이브의 "TheGym_챌린지_인증사진" 폴더에 저장하고, 시트에는 링크를 남깁니다.
+ *  - 회원 본인의 진행 상황(누적 거리, 횟수 등)을 사이트에 돌려줍니다. 다른 회원의 정보는 보내지 않습니다.
+ *
+ * 설치 (처음 한 번)
+ *  1. 구글 시트에서 [확장 프로그램] → [Apps Script]를 엽니다.
+ *  2. 편집기의 기존 내용을 모두 지우고 이 파일 내용을 통째로 붙여 넣은 뒤 저장합니다.
+ *  3. [배포] → [새 배포] → 유형 "웹 앱" → 실행 계정 "나", 액세스 권한 "모든 사용자" → [배포].
+ *  4. 나온 "웹 앱 URL"을 레터 담당자에게 전달합니다.
+ * 코드를 고친 뒤에는 [배포] → [배포 관리] → 연필 아이콘 → 버전 "새 버전" → [배포] (주소는 그대로 유지됩니다).
+ */
+
+const TZ = "Asia/Seoul";
+const PHOTO_FOLDER = "TheGym_챌린지_인증사진";
+
+/* 시작일 전에 시험 삼아 올려 볼 수 있게 합니다. 시험 기록은 "확인" 칸에 "시험"으로 표시되고,
+   메뉴 [웰니스 레터] → [시험 기록 지우기]로 한꺼번에 지울 수 있습니다. 운영을 시작하면 false로 바꿔도 됩니다. */
+const TEST_OPEN = true;
+
+/* 월별 챌린지 설정
+   type "sum"   : 올릴 때마다 값을 더합니다 (러닝 누적 거리)
+   type "pair"  : 시작값과 최종값을 비교합니다 (체지방량)
+   type "count" : 실천한 날 수를 셉니다 (하루 한 번) */
+const CHALLENGES = {
+  "2027-01": { title: "New Year Running Challenge", type: "sum", unit: "km", goal: 50, start: "2027-01-01", end: "2027-01-25", min: 0.1, max: 60, photo: true },
+  "2027-02": { title: "체지방량 2kg 감량 챌린지", type: "pair", unit: "kg", goal: 2, start: "2027-02-01", end: "2027-02-28", min: 1, max: 100, photo: true, kinds: ["시작", "최종"] },
+  "2027-03": { title: "TOUCH THE FLOOR!", type: "count", unit: "회", goal: 8, start: "2027-03-01", end: "2027-03-31", photo: false }
+};
+
+const HEADER = ["시간", "이름", "입주사", "구분", "값", "사진", "확인"];
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
+
+/* ------------------------------------------------------------------ 공통 */
+function today_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd"); }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function fail_(msg) { return json_({ ok: false, error: msg }); }
+
+/* 이름·입주사 정리: 앞뒤 공백 제거, 길이 제한, 수식으로 읽히는 첫 글자(= + - @) 제거 */
+function clean_(v, max) {
+  return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().replace(/^[=+\-@]+/, "").slice(0, max);
+}
+function key_(name, tenant) { return (name + "|" + tenant).replace(/\s+/g, "").toLowerCase(); }
+
+function sheet_(month) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const name = month + " 인증";
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function rows_(month) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(month + " 인증");
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, HEADER.length).getValues();
+}
+
+function day_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, "yyyy-MM-dd") : String(v).slice(0, 10); }
+
+/* 한 사람의 진행 상황. "제외"라고 적힌 줄은 세지 않습니다 (운영자가 "확인" 칸에 직접 적습니다). */
+function status_(month, name, tenant) {
+  const ch = CHALLENGES[month], k = key_(name, tenant);
+  const mine = rows_(month).filter(function (r) { return key_(String(r[1]), String(r[2])) === k && String(r[6]) !== "제외"; });
+  const out = { ok: true, month: month, type: ch.type, unit: ch.unit, goal: ch.goal, count: mine.length };
+  if (ch.type === "sum") {
+    out.total = Math.round(mine.reduce(function (a, r) { return a + (Number(r[4]) || 0); }, 0) * 10) / 10;
+  } else if (ch.type === "pair") {
+    mine.forEach(function (r) { if (r[3] === "시작") out.first = Number(r[4]); if (r[3] === "최종") out.last = Number(r[4]); });
+  } else {
+    const days = {};
+    mine.forEach(function (r) { days[day_(r[0])] = 1; });
+    out.count = Object.keys(days).length;
+    out.today = !!days[today_()];
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ 웹 앱 */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action !== "status") return json_({ ok: true, service: "thegym-wellness-letter" });
+  if (!CHALLENGES[p.month]) return fail_("알 수 없는 챌린지입니다.");
+  const name = clean_(p.name, 20), tenant = clean_(p.tenant, 40);
+  if (!name || !tenant) return fail_("성함과 입주사가 필요합니다.");
+  return json_(status_(p.month, name, tenant));
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return fail_("요청을 읽지 못했습니다."); }
+  const ch = CHALLENGES[d.month];
+  if (!ch) return fail_("알 수 없는 챌린지입니다.");
+
+  const name = clean_(d.name, 20), tenant = clean_(d.tenant, 40);
+  if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
+
+  const t = today_();
+  let mark = "";
+  if (t > ch.end) return fail_("챌린지 인증 기간이 끝났습니다.");
+  if (t < ch.start) {
+    if (!TEST_OPEN) return fail_("챌린지는 " + ch.start + "부터 시작합니다.");
+    mark = "시험";
+  }
+
+  let kind = "", value = "";
+  if (ch.type !== "count") {
+    value = Math.round(Number(d.value) * 10) / 10;
+    if (!isFinite(value) || value < ch.min || value > ch.max) return fail_("값을 다시 확인해 주세요. (" + ch.min + "–" + ch.max + " " + ch.unit + ")");
+  }
+  if (ch.type === "pair") {
+    kind = String(d.kind || "");
+    if (ch.kinds.indexOf(kind) < 0) return fail_("시작 측정인지 최종 측정인지 골라 주세요.");
+  }
+
+  let bytes = null;
+  if (d.photo) {
+    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(String(d.photo));
+    if (!m) return fail_("사진 형식을 읽지 못했습니다.");
+    bytes = Utilities.base64Decode(m[2]);
+    if (bytes.length > MAX_PHOTO_BYTES) return fail_("사진이 너무 큽니다.");
+  } else if (ch.photo) {
+    return fail_("인증 사진을 올려 주세요.");
+  }
+
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return fail_("잠시 후 다시 시도해 주세요."); }
+  try {
+    if (ch.type === "count" && status_(d.month, name, tenant).today) return fail_("오늘은 이미 체크하셨습니다. 내일 또 만나요.");
+
+    let link = "";
+    if (bytes) {
+      const it = DriveApp.getFoldersByName(PHOTO_FOLDER);
+      const root = it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER);
+      const sub = root.getFoldersByName(d.month);
+      const folder = sub.hasNext() ? sub.next() : root.createFolder(d.month);
+      const stamp = Utilities.formatDate(new Date(), TZ, "yyyyMMdd_HHmmss");
+      const safe = (tenant + "_" + name).replace(/[\\/:*?"<>|]/g, "");
+      link = folder.createFile(Utilities.newBlob(bytes, "image/jpeg", d.month + "_" + safe + "_" + stamp + ".jpg")).getUrl();
+    }
+    sheet_(d.month).appendRow([new Date(), name, tenant, kind, value, link, mark]);
+    SpreadsheetApp.flush();
+    return json_(status_(d.month, name, tenant));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ------------------------------------------------------------------ 시트 메뉴 (운영자용) */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("웰니스 레터")
+    .addItem("요약 만들기", "buildSummaries")
+    .addItem("시험 기록 지우기", "clearTestRows")
+    .addToUi();
+}
+
+/* 월별 "요약" 탭을 새로 만듭니다: 사람마다 한 줄, 달성 여부 포함 */
+function buildSummaries() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(CHALLENGES).forEach(function (month) {
+    const ch = CHALLENGES[month], rows = rows_(month).filter(function (r) { return String(r[6]) !== "제외"; });
+    if (!rows.length) return;
+    const by = {};
+    rows.forEach(function (r) {
+      const k = key_(String(r[1]), String(r[2]));
+      const p = by[k] || (by[k] = { name: r[1], tenant: r[2], n: 0, total: 0, first: "", last: "", days: {} });
+      p.n++; p.total += Number(r[4]) || 0; p.days[day_(r[0])] = 1;
+      if (r[3] === "시작") p.first = Number(r[4]);
+      if (r[3] === "최종") p.last = Number(r[4]);
+    });
+    let head, out;
+    const people = Object.keys(by).map(function (k) { return by[k]; });
+    if (ch.type === "sum") {
+      head = ["순위", "이름", "입주사", "인증 횟수", "누적 " + ch.unit, "달성"];
+      people.sort(function (a, b) { return b.total - a.total; });
+      out = people.map(function (p, i) { const t = Math.round(p.total * 10) / 10; return [i + 1, p.name, p.tenant, p.n, t, t >= ch.goal ? "완주" : ""]; });
+    } else if (ch.type === "pair") {
+      head = ["이름", "입주사", "시작 " + ch.unit, "최종 " + ch.unit, "변화", "달성"];
+      out = people.map(function (p) {
+        const diff = p.first !== "" && p.last !== "" ? Math.round((p.last - p.first) * 10) / 10 : "";
+        return [p.name, p.tenant, p.first, p.last, diff, diff !== "" && -diff >= ch.goal ? "달성" : ""];
+      });
+    } else {
+      head = ["이름", "입주사", "실천 일수", "달성"];
+      out = people.map(function (p) { const n = Object.keys(p.days).length; return [p.name, p.tenant, n, n >= ch.goal ? "달성" : ""]; });
+      out.sort(function (a, b) { return b[2] - a[2]; });
+    }
+    const name = month + " 요약";
+    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    sh.clearContents();
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
+    if (out.length) sh.getRange(2, 1, out.length, head.length).setValues(out);
+    sh.setFrozenRows(1);
+  });
+  SpreadsheetApp.getUi().alert("요약 탭을 새로 만들었습니다.");
+}
+
+/* "확인" 칸이 "시험"인 줄을 모두 지웁니다 (사진 파일은 드라이브에 남습니다) */
+function clearTestRows() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let n = 0;
+  Object.keys(CHALLENGES).forEach(function (month) {
+    const sh = ss.getSheetByName(month + " 인증");
+    if (!sh) return;
+    for (let r = sh.getLastRow(); r >= 2; r--) {
+      if (String(sh.getRange(r, 7).getValue()) === "시험") { sh.deleteRow(r); n++; }
+    }
+  });
+  SpreadsheetApp.getUi().alert("시험 기록 " + n + "건을 지웠습니다.");
+}
