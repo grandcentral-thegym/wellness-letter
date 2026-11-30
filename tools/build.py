@@ -15,7 +15,7 @@ PARTS = pathlib.Path(__file__).resolve().parent
 SVG = {n: (PARTS / f"gc-{n}.svg.txt").read_text(encoding="utf8") for n in ("mark", "word", "lock")}
 
 # Web-app address of the Google Sheet backend (apps_script/Code.gs). Empty = "준비 중" notice is shown instead.
-CERT_URL = ""
+CERT_URL = "https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec"
 
 # Entry gate: members type their tenant company name before the letter is shown.
 # Only salted hashes are stored (tools/gate-hashes.txt), never the names themselves.
