@@ -356,3 +356,10 @@ tr:last-child td{border-bottom:0}
 .eq span{color:var(--muted)}
 @media (max-width:640px){.toc-list a{grid-template-columns:56px minmax(0,1fr) 16px;gap:10px}}
 .plan ul{list-style:disc}
+
+/* entry gate */
+html.gated body>*:not(.gate){display:none!important}
+.gate{min-height:100vh;min-height:100dvh;max-width:420px;margin:0 auto;padding:40px 24px;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center}
+.gate h1{margin:18px 0 0;font-family:var(--f-serif);font-weight:300;font-size:22px;line-height:1.5}
+.gate .inp{width:100%;text-align:center;margin-top:10px}
+.gate .btn{width:100%}

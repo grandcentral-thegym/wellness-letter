@@ -5,7 +5,10 @@ Run from the repository root:   python3 tools/build.py
 Writes index.html and one folder per issue (2027-01/index.html …).
 Each month's wording lives in the ISSUES list below; edit it there and re-run.
 """
+import hashlib
 import pathlib
+import sys
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = pathlib.Path(__file__).resolve().parent
@@ -14,11 +17,31 @@ SVG = {n: (PARTS / f"gc-{n}.svg.txt").read_text(encoding="utf8") for n in ("mark
 # Link to the photo-proof upload form (e.g. a Google Form). Empty = "준비 중" notice is shown instead.
 CERT_URL = ""
 
+# Entry gate: members type their tenant company name before the letter is shown.
+# Only salted hashes are stored (tools/gate-hashes.txt), never the names themselves.
+#   add a tenant:  python3 tools/build.py --add-tenant "회사명"
+# With no hashes the gate is off and the letter opens directly.
+GATE_SALT = "gc-thegym"
+GATE_FILE = PARTS / "gate-hashes.txt"
+
+
+def tenant_hash(name):
+    n = unicodedata.normalize("NFKC", name).lower().replace("주식회사", "").replace("(주)", "")
+    n = "".join(c for c in n if c.isalnum())
+    return hashlib.sha256(f"{GATE_SALT}:{n}".encode("utf8")).hexdigest()
+
+
+def gate_hashes():
+    if not GATE_FILE.exists():
+        return []
+    return sorted({l.strip() for l in GATE_FILE.read_text(encoding="utf8").splitlines() if l.strip()})
+
+
 HOURS = "평일 06:30 – 22:00"
 BREAK = "10:00 – 11:00 / 15:00 – 16:00"
 
 
-def head(title, depth):
+def head(title, depth, guard=""):
     up = "../" * depth
     return f"""<!doctype html>
 <html lang="ko">
@@ -30,6 +53,7 @@ def head(title, depth):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="{up}assets/letter.css">
+{guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
 <header class="top">{SVG['mark']}{SVG['word']}</header>
@@ -319,14 +343,18 @@ def issue_page(it):
         r = it["routine"]
         steps = ",".join('{t:"%s",mv:[%s]}' % (t, ",".join(f'"{m}"' for m in mv)) for t, mv in r["steps"])
         routine = f'<script>window.ROUTINE={{sec:{r["sec"]},steps:[{steps}]}};</script>\n'
-    return (head(f"The Gym 웰니스 레터 {it['ko']}", 1) + f"""
+    # A future issue is not shown yet: send the visitor to the current one. Add ?preview to the address to look ahead.
+    guard = ('<script>(()=>{const d=new Date(),now=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");'
+             'try{if(/[?&]preview/.test(location.search))sessionStorage.setItem("gc-preview","1");'
+             'if(sessionStorage.getItem("gc-preview"))return}catch(e){}'
+             f'if("{it["id"]}">now&&"{it["id"]}"!=="{ISSUES[0]["id"]}")location.replace("../")}})();</script>\n')
+    return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard) + f"""
 <main class="wrap">
   <section class="masthead">
     <p class="mh-name">THE GYM</p>
     <div class="mh-meta"><span class="lbl">Wellness Letter</span><span class="lbl">No. {it['no']}</span><span class="lbl">{it['month']}</span></div>
     <h1 class="mh-head">{it['h1']}</h1>
     <p class="intro">{it['intro']}</p>
-    <a class="back" href="../">지난 호 · 다른 호 보기</a>
   </section>
 
   <nav class="idx" aria-label="이번 호 차례">
@@ -341,34 +369,55 @@ def issue_page(it):
 
 
 def index_page():
-    rows = "\n".join(
-        f'      <li><a href="{it["id"]}/" data-ym="{it["id"]}"><span class="no">{it["ko"]}</span><span class="t"><b>{it["h1"].replace("<br>", " ")}</b><span class="d">{it["theme"]}</span></span><i class="ar"></i></a></li>'
-        for it in reversed(ISSUES))
-    return (head("The Gym 웰니스 레터", 0) + f"""
-<main class="wrap">
-  <section class="masthead">
-    <p class="mh-name">THE GYM</p>
-    <div class="mh-meta"><span class="lbl">Wellness Letter</span><span class="lbl">2027</span></div>
-    <h1 class="mh-head">매달 하나의 주제로,<br>건강한 습관을 전합니다</h1>
-  </section>
-  <section class="toc">
-    <div class="toc-head"><span class="lbl">Issues</span><span class="hint">읽고 싶은 호를 눌러 주세요</span></div>
-    <ul class="toc-list">
-{rows}
-    </ul>
-  </section>
-</main>
-""" + FOOT + """
+    """The QR code lands here. It forwards straight to this month's issue
+    (the newest issue that has started; before the first issue, the first one)."""
+    ids = ",".join(f'"{it["id"]}"' for it in ISSUES)
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Gym 웰니스 레터</title>
 <script>
-/* mark this month's issue */
-(()=>{const d=new Date(),ym=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-const a=document.querySelector('[data-ym="'+ym+'"]');if(a){const e=document.createElement("em");e.className="now";e.textContent="이번 호";a.querySelector("b").appendChild(e)}})();
+(()=>{{const ids=[{ids}],d=new Date(),now=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+const past=ids.filter(i=>i<=now);location.replace((past.length?past[past.length-1]:ids[0])+"/"+location.hash)}})();
 </script>
+</head>
+<body>
+<noscript><p><a href="{ISSUES[0]["id"]}/">The Gym 웰니스 레터 보기</a></p></noscript>
 </body></html>
-""")
+"""
+
+
+def gate_js():
+    hashes = ",".join(f'"{h}"' for h in gate_hashes())
+    return """/* Entry gate — generated by tools/build.py. Members type their tenant company name once per device. */
+window.GATE={salt:"%s",hashes:[%s]};
+(()=>{const G=window.GATE,KEY="gc-gate";
+if(!G.hashes.length)return;
+try{if(G.hashes.includes(localStorage.getItem(KEY)))return}catch(e){}
+document.documentElement.classList.add("gated");
+const norm=s=>s.normalize("NFKC").toLowerCase().replace(/주식회사|\\(주\\)/g,"").replace(/[^\\p{L}\\p{N}]/gu,"");
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+addEventListener("DOMContentLoaded",()=>{
+  const f=document.createElement("form");f.className="gate";
+  f.innerHTML='<p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span><h1>입주사명을 입력해 주세요</h1><p class="small">그랜드센트럴 입주사 회원을 위한 레터입니다.</p><input class="inp" name="t" placeholder="입주사명" aria-label="입주사명" autocomplete="organization" maxlength="40" required><button class="btn" type="submit">레터 보기</button><p class="msg err" aria-live="polite"></p>';
+  document.body.appendChild(f);
+  f.addEventListener("submit",async e=>{e.preventDefault();
+    const h=await sha(G.salt+":"+norm(f.t.value));
+    if(G.hashes.includes(h)){try{localStorage.setItem(KEY,h)}catch(e){}document.documentElement.classList.remove("gated");f.remove()}
+    else f.querySelector(".msg").textContent="입주사명을 다시 확인해 주세요. 문의는 The Gym 데스크로 부탁드립니다."});
+});})();
+""" % (GATE_SALT, hashes)
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--add-tenant":
+        hs = set(gate_hashes()) | {tenant_hash(n) for n in sys.argv[2:]}
+        GATE_FILE.write_text("\n".join(sorted(hs)) + "\n", encoding="utf8")
+        print("gate:", len(hs), "tenant names")
+    (ROOT / "assets" / "gate.js").write_text(gate_js(), encoding="utf8")
     (ROOT / "index.html").write_text(index_page(), encoding="utf8")
     for it in ISSUES:
         d = ROOT / it["id"]
