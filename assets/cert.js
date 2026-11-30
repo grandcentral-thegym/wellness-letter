@@ -55,7 +55,7 @@ function drawProg(){
 }
 async function load(){
   if(!me)return;
-  try{const r=await fetch(`${C.url}?action=status&month=${encodeURIComponent(C.month)}&name=${encodeURIComponent(me.name)}&tenant=${encodeURIComponent(me.tenant)}`);
+  try{const r=await fetch(`${C.url}?action=status&month=${encodeURIComponent(C.month)}&name=${encodeURIComponent(me.name)}&tenant=${encodeURIComponent(me.tenant)}${member?"&phone="+encodeURIComponent(member.phone):""}`);
     const j=await r.json();if(j.ok){st=j;drawProg()}}catch(e){}
 }
 /* shrink the photo in the browser before upload: longest side 1280px, JPEG */

@@ -110,10 +110,14 @@ function rows_(month) {
 
 function day_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, "yyyy-MM-dd") : String(v).slice(0, 10); }
 
-/* 한 사람의 진행 상황. "제외"라고 적힌 줄은 세지 않습니다 (운영자가 "확인" 칸에 직접 적습니다). */
-function status_(month, name, tenant) {
-  const ch = CHALLENGES[month], k = key_(name, tenant);
-  const mine = rows_(month).filter(function (r) { return key_(String(r[1]), String(r[2])) === k && String(r[6]) !== "제외"; });
+/* 한 사람의 진행 상황. 휴대폰 번호가 같거나, 이름과 입주사가 같은 줄을 본인 기록으로 봅니다.
+   "제외"라고 적힌 줄은 세지 않습니다 (운영자가 "확인" 칸에 직접 적습니다). */
+function status_(month, name, tenant, phone) {
+  const ch = CHALLENGES[month], k = key_(name, tenant), ph = phone_(phone);
+  const mine = rows_(month).filter(function (r) {
+    if (String(r[6]) === "제외") return false;
+    return (ph && String(r[7]) === ph) || key_(String(r[1]), String(r[2])) === k;
+  });
   const out = { ok: true, month: month, type: ch.type, unit: ch.unit, goal: ch.goal, count: mine.length };
   if (ch.type === "sum") {
     out.total = Math.round(mine.reduce(function (a, r) { return a + (Number(r[4]) || 0); }, 0) * 10) / 10;
@@ -135,7 +139,7 @@ function doGet(e) {
   if (!CHALLENGES[p.month]) return fail_("알 수 없는 챌린지입니다.");
   const name = clean_(p.name, 30), tenant = clean_(p.tenant, 40);
   if (!name || !tenant) return fail_("성함과 입주사가 필요합니다.");
-  return json_(status_(p.month, name, tenant));
+  return json_(status_(p.month, name, tenant, p.phone));
 }
 
 function doPost(e) {
@@ -179,7 +183,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return fail_("잠시 후 다시 시도해 주세요."); }
   try {
-    if (ch.type === "count" && status_(d.month, name, tenant).today) return fail_("오늘은 이미 체크하셨습니다. 내일 또 만나요.");
+    if (ch.type === "count" && status_(d.month, name, tenant, d.phone).today) return fail_("오늘은 이미 체크하셨습니다. 내일 또 만나요.");
 
     let link = "";
     if (bytes) {
@@ -193,7 +197,7 @@ function doPost(e) {
     }
     sheet_(d.month).appendRow([new Date(), name, tenant, kind, value, link, mark, phone_(d.phone)]);
     SpreadsheetApp.flush();
-    return json_(status_(d.month, name, tenant));
+    return json_(status_(d.month, name, tenant, d.phone));
   } finally {
     lock.releaseLock();
   }
