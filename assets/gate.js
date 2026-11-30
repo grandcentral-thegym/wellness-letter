@@ -26,7 +26,7 @@ addEventListener("DOMContentLoaded",()=>{
 <label class="glab">휴대폰 번호<input class="inp" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678"></label>
 <label class="agree"><input type="checkbox" name="a"><span>개인정보 수집·이용에 동의합니다. (필수)</span></label>
 <details class="gterms"><summary>수집·이용 내용 보기</summary>
-<dl><dt>수집 주체</dt><dd>해비치호텔&amp;리조트 (그랜드센트럴 The Gym 운영)</dd>
+<dl><dt>수집 주체</dt><dd>해비치 호텔앤드리조트 (Haevichi Hotels &amp; Resorts) · 그랜드센트럴 The Gym 운영</dd>
 <dt>수집 항목</dt><dd>성명, 소속 입주사, 휴대폰 번호, 챌린지 인증 기록과 사진</dd>
 <dt>이용 목적</dt><dd>회원 확인, 웰니스 챌린지 운영, 경품 당첨 안내</dd>
 <dt>보유 기간</dt><dd>2027년 12월 31일까지 보관 후 파기</dd>
