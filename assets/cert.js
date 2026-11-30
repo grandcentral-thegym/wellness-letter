@@ -9,6 +9,9 @@ const q=s=>box.querySelector(s);
 const esc=t=>{const d=document.createElement("div");d.textContent=t??"";return d.innerHTML};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString("ko-KR",{maximumFractionDigits:1});
 let me=null;try{me=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+/* tenant confirmed at the entry gate (assets/gate.js); when present it is used as-is so the sheet gets one spelling per tenant */
+let gateTenant="";try{gateTenant=localStorage.getItem("gc-tenant")||""}catch(e){}
+if(gateTenant&&me)me.tenant=gateTenant;
 let st=null,busy=false;
 
 box.innerHTML=`
@@ -28,6 +31,7 @@ box.innerHTML=`
     <p class="small">성함·입주사·인증 기록은 챌린지 운영과 경품 안내에만 사용합니다.</p>
   </div>`;
 
+if(gateTenant){const t=q("#cTenant");t.value=gateTenant;t.readOnly=true}
 function msg(t,cls){const m=q("#cMsg");m.className="msg"+(cls?" "+cls:"");m.textContent=t}
 function drawMe(){
   const has=!!(me&&me.name&&me.tenant);
@@ -66,7 +70,7 @@ function shrink(file){return new Promise((res,rej)=>{
 q("#cFile").addEventListener("change",e=>{const f=e.target.files[0];q("#cFileName").textContent=f?f.name:(C.photo?"인증 사진 찍기 · 고르기":"사진 추가 (선택)")});
 q("#cSend").addEventListener("click",async()=>{
   if(busy)return;
-  const name=me?me.name:q("#cName").value.trim(),tenant=me?me.tenant:q("#cTenant").value.trim();
+  const name=me?me.name:q("#cName").value.trim(),tenant=gateTenant||(me?me.tenant:q("#cTenant").value.trim());
   if(!name||!tenant)return msg("성함과 입주사를 모두 입력해 주세요.","err");
   const body={month:C.month,name,tenant};
   if(C.type!=="count"){const v=parseFloat(q("#cVal").value);if(!isFinite(v)||v<=0)return msg("숫자로 입력해 주세요. 예: 5.2","err");body.value=v}
