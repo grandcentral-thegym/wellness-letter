@@ -476,3 +476,15 @@ html.gated body>*:not(.gate){display:none!important}
 @media (prefers-reduced-motion:reduce){.cover img,.cover-txt{animation:none}}
 .who-btn{border:0;border-bottom:1px solid var(--ink);background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
 .foot .linkbtn{margin-top:10px;font-size:12px}
+
+/* operator view */
+.adm{padding-bottom:80px;display:grid;gap:24px}
+.adm .panel{max-width:420px;gap:14px}
+.adm .tbl table{min-width:520px}
+.adm td{padding:10px 8px;font-size:13px;white-space:nowrap}
+.adm td a{color:inherit}
+.adm-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end;margin:6px 0 14px}
+.adm-tools .inp{border:1px solid var(--rule);background:var(--white);padding:10px}
+.adm-tools .btn{padding:10px 14px;font-size:13px}
+.adm #aView{display:grid;gap:14px}
+@media (max-width:640px){.adm-tools{grid-template-columns:1fr 1fr}.adm-tools .inp{grid-column:1/-1}}

@@ -5,6 +5,7 @@
  *  - 레터 사이트에서 올린 인증(이름·입주사·값·사진)을 이 스프레드시트의 "2027-01 인증" 같은 탭에 한 줄씩 기록합니다.
  *  - 사진은 구글 드라이브의 "TheGym_챌린지_인증사진" 폴더에 저장하고, 시트에는 링크를 남깁니다.
  *  - 입장할 때 받은 회원 정보(이름·입주사·휴대폰·개인정보 동의 시각)를 "회원" 탭에 기록합니다.
+ *  - 관리자 화면(사이트의 /admin/)에 회원 목록과 챌린지 현황을 내줍니다. 비밀번호(스크립트 속성 ADMIN_KEY)가 맞을 때만 내줍니다.
  *  - 회원 본인의 진행 상황(누적 거리, 횟수 등)을 사이트에 돌려줍니다. 다른 회원의 정보는 보내지 않습니다.
  *
  * 설치 (처음 한 번)
@@ -147,6 +148,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return fail_("요청을 읽지 못했습니다."); }
   if (d.action === "register") return register_(d);
+  if (d.action === "admin") return admin_(d);
   const ch = CHALLENGES[d.month];
   if (!ch) return fail_("알 수 없는 챌린지입니다.");
 
@@ -213,45 +215,83 @@ function onOpen() {
     .addToUi();
 }
 
+/* 한 달 챌린지를 사람별로 정리합니다 (입주사·이름·휴대폰이 같으면 한 사람). 시트 요약 탭과 관리자 화면이 함께 씁니다. */
+function summarize_(month) {
+  const ch = CHALLENGES[month], rows = rows_(month).filter(function (r) { return String(r[6]) !== "제외"; });
+  const by = {};
+  rows.forEach(function (r) {
+    const k = key_(String(r[1]), String(r[2])) + "|" + String(r[7]);
+    const p = by[k] || (by[k] = { name: r[1], tenant: r[2], phone: String(r[7]), n: 0, total: 0, first: "", last: "", days: {} });
+    p.n++; p.total += Number(r[4]) || 0; p.days[day_(r[0])] = 1;
+    if (r[3] === "시작") p.first = Number(r[4]);
+    if (r[3] === "최종") p.last = Number(r[4]);
+  });
+  let head, out;
+  const people = Object.keys(by).map(function (k) { return by[k]; });
+  if (ch.type === "sum") {
+    head = ["순위", "이름", "입주사", "휴대폰", "인증 횟수", "누적 " + ch.unit, "달성"];
+    people.sort(function (a, b) { return b.total - a.total; });
+    out = people.map(function (p, i) { const t = Math.round(p.total * 10) / 10; return [i + 1, p.name, p.tenant, p.phone, p.n, t, t >= ch.goal ? "완주" : ""]; });
+  } else if (ch.type === "pair") {
+    head = ["이름", "입주사", "휴대폰", "시작 " + ch.unit, "최종 " + ch.unit, "변화", "달성"];
+    out = people.map(function (p) {
+      const diff = p.first !== "" && p.last !== "" ? Math.round((p.last - p.first) * 10) / 10 : "";
+      return [p.name, p.tenant, p.phone, p.first, p.last, diff, diff !== "" && -diff >= ch.goal ? "달성" : ""];
+    });
+  } else {
+    head = ["이름", "입주사", "휴대폰", "실천 일수", "달성"];
+    out = people.map(function (p) { const n = Object.keys(p.days).length; return [p.name, p.tenant, p.phone, n, n >= ch.goal ? "달성" : ""]; });
+    out.sort(function (a, b) { return b[3] - a[3]; });
+  }
+  return { head: head, rows: out, count: rows.length };
+}
+
 /* 월별 "요약" 탭을 새로 만듭니다: 사람마다 한 줄, 달성 여부 포함 */
 function buildSummaries() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(CHALLENGES).forEach(function (month) {
-    const ch = CHALLENGES[month], rows = rows_(month).filter(function (r) { return String(r[6]) !== "제외"; });
-    if (!rows.length) return;
-    const by = {};
-    rows.forEach(function (r) {
-      const k = key_(String(r[1]), String(r[2])) + "|" + String(r[7]);
-      const p = by[k] || (by[k] = { name: r[1], tenant: r[2], phone: String(r[7]), n: 0, total: 0, first: "", last: "", days: {} });
-      p.n++; p.total += Number(r[4]) || 0; p.days[day_(r[0])] = 1;
-      if (r[3] === "시작") p.first = Number(r[4]);
-      if (r[3] === "최종") p.last = Number(r[4]);
-    });
-    let head, out;
-    const people = Object.keys(by).map(function (k) { return by[k]; });
-    if (ch.type === "sum") {
-      head = ["순위", "이름", "입주사", "휴대폰", "인증 횟수", "누적 " + ch.unit, "달성"];
-      people.sort(function (a, b) { return b.total - a.total; });
-      out = people.map(function (p, i) { const t = Math.round(p.total * 10) / 10; return [i + 1, p.name, p.tenant, p.phone, p.n, t, t >= ch.goal ? "완주" : ""]; });
-    } else if (ch.type === "pair") {
-      head = ["이름", "입주사", "휴대폰", "시작 " + ch.unit, "최종 " + ch.unit, "변화", "달성"];
-      out = people.map(function (p) {
-        const diff = p.first !== "" && p.last !== "" ? Math.round((p.last - p.first) * 10) / 10 : "";
-        return [p.name, p.tenant, p.phone, p.first, p.last, diff, diff !== "" && -diff >= ch.goal ? "달성" : ""];
-      });
-    } else {
-      head = ["이름", "입주사", "휴대폰", "실천 일수", "달성"];
-      out = people.map(function (p) { const n = Object.keys(p.days).length; return [p.name, p.tenant, p.phone, n, n >= ch.goal ? "달성" : ""]; });
-      out.sort(function (a, b) { return b[3] - a[3]; });
-    }
+    const sum = summarize_(month);
+    if (!sum.count) return;
     const name = month + " 요약";
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.clearContents();
-    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
-    if (out.length) sh.getRange(2, 1, out.length, head.length).setValues(out);
+    sh.getRange(1, 1, 1, sum.head.length).setValues([sum.head]).setFontWeight("bold");
+    if (sum.rows.length) sh.getRange(2, 1, sum.rows.length, sum.head.length).setValues(sum.rows);
     sh.setFrozenRows(1);
   });
   SpreadsheetApp.getUi().alert("요약 탭을 새로 만들었습니다.");
+}
+
+/* ------------------------------------------------------------------ 관리자 화면
+   비밀번호는 코드에 적지 않습니다. Apps Script 편집기의 [프로젝트 설정] → [스크립트 속성]에
+   속성 ADMIN_KEY 를 만들고 값에 비밀번호(8자 이상)를 적어 두세요. 그 구글 계정으로 로그인한 사람만 볼 수 있습니다.
+   5번 틀리면 10분 동안 잠깁니다. */
+function stamp_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, "yyyy-MM-dd HH:mm") : String(v); }
+
+function admin_(d) {
+  const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
+  if (!key || key.length < 8) return fail_("관리자 비밀번호가 아직 설정되지 않았습니다. (스크립트 속성 ADMIN_KEY, 8자 이상)");
+  const cache = CacheService.getScriptCache(), fails = Number(cache.get("admin_fails") || 0);
+  if (fails >= 5) return fail_("여러 번 틀려 잠시 잠겼습니다. 10분 뒤에 다시 시도해 주세요.");
+  if (String(d.key || "") !== key) {
+    cache.put("admin_fails", String(fails + 1), 600);
+    return fail_("비밀번호가 맞지 않습니다.");
+  }
+  cache.remove("admin_fails");
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), msh = ss.getSheetByName(MEMBER_SHEET);
+  const members = msh && msh.getLastRow() > 1
+    ? msh.getRange(2, 1, msh.getLastRow() - 1, MEMBER_HEADER.length).getValues().map(function (r) { return [stamp_(r[0]), String(r[1]), String(r[2]), String(r[3])]; })
+    : [];
+  const months = {};
+  Object.keys(CHALLENGES).forEach(function (month) {
+    const sum = summarize_(month), rows = rows_(month);
+    months[month] = {
+      title: CHALLENGES[month].title, head: sum.head, rows: sum.rows, count: rows.length,
+      recent: rows.slice(-50).reverse().map(function (r) { return [stamp_(r[0]), String(r[1]), String(r[2]), String(r[3]), r[4], String(r[5]), String(r[6]), String(r[7])]; })
+    };
+  });
+  return json_({ ok: true, at: stamp_(new Date()), members: members, months: months });
 }
 
 /* "확인" 칸이 "시험"인 줄을 모두 지웁니다 (사진 파일은 드라이브에 남습니다) */

@@ -439,7 +439,33 @@ def gate_js():
     return tpl.replace("__URL__", CERT_URL).replace("__LIST__", ",".join(f'"{n}"' for n in tenants_sorted()))
 
 
+def admin_page():
+    """Operator view at /admin/. Not linked from the letter. The password is checked by the sheet script, never here."""
+    return (head("The Gym 웰니스 레터 · 관리자", 1).replace('<script src="../assets/gate.js"></script>\n', "") + f"""
+<main class="wrap adm">
+  <div class="sec-head" style="margin-top:8px"><span class="lbl">Operator View</span><span class="hint">관리자 전용</span></div>
+  <form class="panel" id="aLogin">
+    <h3>관리자 로그인</h3>
+    <label class="clab">관리자 비밀번호<input class="inp" id="aKey" type="password" autocomplete="current-password" maxlength="100"></label>
+    <button class="btn" type="submit">들어가기</button>
+    <p class="msg" id="aMsg" aria-live="polite"></p>
+  </form>
+  <section id="aBody" hidden>
+    <dl class="stat3" id="aStats"></dl>
+    <div class="tabs" id="aTabs" role="tablist"></div>
+    <div id="aView"></div>
+    <p class="small" id="aAt"></p>
+  </section>
+</main>
+<script>window.GC_API="{CERT_URL}";</script>
+<script src="../assets/admin.js"></script>
+</body></html>
+""")
+
+
 if __name__ == "__main__":
+    (ROOT / "admin").mkdir(exist_ok=True)
+    (ROOT / "admin" / "index.html").write_text(admin_page(), encoding="utf8")
     (ROOT / "assets" / "gate.js").write_text(gate_js(), encoding="utf8")
     (ROOT / "index.html").write_text(index_page(), encoding="utf8")
     for it in ISSUES:
