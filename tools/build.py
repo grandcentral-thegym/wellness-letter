@@ -57,6 +57,19 @@ FOOT = f"""
 """
 
 
+# Phone only: a fixed bar at the bottom for the pages members open most, so the front page does not have to be scrolled.
+_ic = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+TABBAR = f"""
+<nav class="tabbar" aria-label="바로 가기">
+  <button type="button" id="tabHome">{_ic('<path d="M4 11l8-7 8 7v8.5H4z"/><path d="M10 19.5v-5h4v5"/>')}<span>홈</span></button>
+  <button type="button" data-open="dlg-letter">{_ic('<path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>')}<span>건강 정보</span></button>
+  <button type="button" data-open="dlg-routine">{_ic('<circle cx="12" cy="13.5" r="6.5"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5M12 3.5V7"/>')}<span>처방</span></button>
+  <button type="button" data-open="dlg-challenge">{_ic('<path d="M6 21V4"/><path d="M6 5h11l-2.2 3.5L17 12H6"/>')}<span>챌린지</span></button>
+  <button type="button" data-open="dlg-info">{_ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>')}<span>안내</span></button>
+</nav>
+"""
+
+
 def sheet(key, lbl, title, h2, lede, body, wide=False):
     return f"""
 <dialog class="sheet" id="dlg-{key}" aria-labelledby="dlg-{key}-t">
@@ -408,6 +421,7 @@ def issue_page(it):
   <section class="ednote">
     <span class="lbl">Editor&#8217;s Note · 여는 글</span>
 {note}
+    <button type="button" class="linkbtn note-more" id="noteMore">여는 글 더 읽기</button>
   </section>
 
   <section class="today" aria-label="오늘">
@@ -422,9 +436,11 @@ def issue_page(it):
   </nav>
 
   <div class="sec-head"><span class="lbl">Rewards</span><span class="hint">이달의 경품</span></div>
+  <div class="rewards">
 {prizes}
+  </div>
 </main>
-""" + FOOT + "".join(it["sheets"]()) + f"""
+""" + FOOT + TABBAR + "".join(it["sheets"]()) + f"""
 
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 </body></html>

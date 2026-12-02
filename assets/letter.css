@@ -498,3 +498,38 @@ html.gated body>*:not(.gate){display:none!important}
 .ednote p{margin:0;font-size:15px;line-height:1.9;color:var(--ink-2);max-width:40em}
 .ednote p:first-of-type{font-family:var(--f-serif);font-size:17px;color:var(--ink)}
 @media (max-width:640px){.cover img{aspect-ratio:3/4}}
+
+/* phone layout: less scrolling — swipeable panels, a short editor's note, and a bottom bar like an app */
+.tabbar,.note-more{display:none}
+@media (max-width:640px){
+  .top{padding-block:16px 12px;gap:8px}
+  .cover img{aspect-ratio:4/3;max-height:46dvh}
+  .cover-txt{padding:20px 20px 22px;gap:8px}
+  .cover-tag{font-size:18px}
+  .cover-txt h1{font-size:23px}
+  .cover-sub{font-size:13px}
+  .hello{padding-top:18px}
+  .ednote{padding:18px 0 22px;gap:10px}
+  .ednote p:nth-of-type(n+2){display:none}
+  .ednote.open p{display:block}
+  .note-more{display:inline-block;justify-self:start}
+  .ednote.open .note-more{display:none}
+  .today{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .today::-webkit-scrollbar,.rewards .dl::-webkit-scrollbar{display:none}
+  .td{flex:0 0 82%;scroll-snap-align:start;border-top:0;border-left:1px solid rgba(244,241,234,.14);padding:20px;min-height:176px}
+  .td:first-child{border-left:0}
+  #tdChV{font-size:32px}
+  .sec-head{margin-top:30px}
+  .idx button{min-height:92px;padding:14px 12px 12px}
+  .idx b{font-size:14px;line-height:1.45}
+  .rewards .dl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-top:0}
+  .rewards .dl>div{flex:0 0 74%;scroll-snap-align:start;display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--rule);background:var(--white);padding:16px}
+  .foot{margin-top:28px}
+  .foot .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(251,250,248,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--rule);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+  .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:7px 0 5px;font-size:10px;letter-spacing:.02em;color:var(--muted);cursor:pointer}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button:active,.tabbar button:focus-visible{color:var(--ink)}
+  .tabbar #tabHome{color:var(--ink)}
+}
+@media (max-width:640px){.cover-txt .lbl{font-size:9px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cover img{min-height:300px}}

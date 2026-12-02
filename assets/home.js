@@ -12,6 +12,10 @@ const hello=$("#hello");
 if(hello){hello.innerHTML=`<b>${m&&m.name?`<button type="button" class="who-btn" id="whoBtn" aria-label="멤버 카드 보기">${esc(m.name)} 님</button>, `:""}${esc(L.hello)}</b><span>${esc(L.open)}</span>`;
   const w=$("#whoBtn");if(w)w.addEventListener("click",()=>window.GC_showCard&&window.GC_showCard())} /* tapping the name shows the member card */
 
+/* phone: the editor's note shows its first paragraph until "더 읽기" is pressed; the bottom bar's 홈 returns to the top */
+const more=$("#noteMore");if(more)more.addEventListener("click",()=>{more.closest(".ednote").classList.add("open")});
+const home=$("#tabHome");if(home)home.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+
 /* tip of the day: one of this issue's tips, changing daily */
 const tips=window.GC_TIPS||[],tip=$("#tdTip");
 if(tip&&tips.length){const t=tips[Math.floor(Date.now()/864e5)%tips.length];tip.querySelector("b").textContent=t[0];tip.querySelector("span:last-child").textContent=t[1]}
