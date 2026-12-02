@@ -625,3 +625,7 @@ figure.art figcaption i{font-style:normal;font-family:var(--f-geo);font-size:10p
 .tz-foot{margin-top:16px!important;font-size:clamp(9.5px,2vw,11px);color:rgba(255,255,255,.5)}
 .tz-art svg{width:78%}
 .tz-art b{transform:translateY(-30%)}
+/* a page that is only the teaser card */
+.teaser-body{background:#1F2A33;padding-top:20px}
+.teaser-body .page{display:block;max-width:560px}
+.teaser-body .teaser{padding:0}

@@ -70,7 +70,7 @@ TABBAR = f"""
   <button type="button" data-open="dlg-letter">{_ic('<path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>')}<span>건강 정보</span></button>
   <button type="button" data-open="dlg-routine">{_ic('<circle cx="12" cy="13.5" r="6.5"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5M12 3.5V7"/>')}<span>처방</span></button>
   <button type="button" data-open="dlg-challenge">{_ic('<path d="M6 21V4"/><path d="M6 5h11l-2.2 3.5L17 12H6"/>')}<span>챌린지</span></button>
-  <button type="button" data-open="dlg-info">{_ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>')}<span>안내</span></button>
+  <button type="button" data-open="dlg-info">{_ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>')}<span>__INFO__</span></button>
 </nav>
 """
 
@@ -200,9 +200,17 @@ def teaser(t):
 
 
 def info(next_rows, tz=None):
-    nxt = teaser(tz) if tz else ('    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows))
+    if tz:
+        # The teaser is the whole page: nothing above or below it.
+        title = f'{tz["month"]}호 예고'
+        return f"""
+<dialog class="sheet" id="dlg-info" aria-labelledby="dlg-info-t">
+  <div class="sheet-bar"><div><span class="lbl">Next Issue</span><strong id="dlg-info-t">{title}</strong></div><button type="button" class="close" data-close>닫기</button></div>
+  <div class="sheet-body teaser-body"><div class="page">
+{teaser(tz)}  </div></div>
+</dialog>"""
     return sheet("info", "Next Issue & Information", "다음 달 예고 · 이용 안내", "다음 달 예고와<br>이용 안내", "",
-                 nxt
+                 '    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows)
                  + '\n    <h3 class="sub-h">이용 안내</h3>\n'
                  + '    <div class="hero"><img src="../assets/img/entrance.jpg" alt="그랜드센트럴 정문" width="500" height="352" loading="lazy"></div>\n'
                  + "    " + art.fig(art.hours_bar()) + "\n"
@@ -263,7 +271,7 @@ ISSUES.append(dict(
            ("challenge", "Wellness Challenge", "New Year<br>Running Challenge", "트레드밀 누적 50km"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
-           ("info", "Next Issue", "2월호 예고 ·<br>이용 안내", "과일은 건강식품일까요?")],
+           ("info", "Next Issue", "2월호 예고", "과일은 건강식품일까요?")],
     routine=dict(sec=30, figs=art.ROUTINE_JAN, steps=[
         ("제자리 걷기", ["팔을 자연스럽게 앞뒤로 흔들며 제자리에서 가볍게 걷습니다", "천천히 체온을 올리며 시작합니다"]),
         ("어깨 돌리기", ["양쪽 어깨를 위로 올렸다가 뒤로 천천히 돌립니다", "앞뒤 방향을 번갈아 어깨 긴장을 풀어 줍니다"]),
@@ -345,7 +353,7 @@ ISSUES.append(dict(
            ("results", "January Results", "러닝 챌린지<br>결과", "2월 5일 발표"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
-           ("info", "Next Issue", "3월호 예고 ·<br>이용 안내", "유연성")],
+           ("info", "Next Issue", "3월호 예고", "유연성, 타고나는 걸까요?")],
     sheets=lambda: [
         sheet("letter", "Wellness Insight · Smart Fruit", "이달의 건강 정보", "과일에 관한<br>오해와 진실",
               "문제는 과일이 아니라, 먹는 양입니다.",
@@ -542,7 +550,7 @@ def issue_page(it):
 {prizes}
   </div>
 </main>
-""" + FOOT + TABBAR + "".join(it["sheets"]()) + f"""
+""" + FOOT + TABBAR.replace("__INFO__", "안내" if it["id"] == "2027-03" else "예고") + "".join(it["sheets"]()) + f"""
 
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 </body></html>
