@@ -174,9 +174,35 @@ def pt(name, desc, winter=False):
     <p class="notice">자세한 사항은 4층 The Gym 피트니스 데스크에 문의해 주시기 바랍니다.</p>""")
 
 
-def info(next_rows):
+TEASER_ART = {
+    "apple": '<path d="M60 34c-9-9-27-8-34 4-8 14-3 36 8 50 6 8 14 11 22 7 3-2 5-2 8 0 8 4 16 1 22-7 11-14 16-36 8-50-7-12-25-13-34-4z"/>'
+             '<path d="M60 34c0-9 2-15 6-19"/><path d="M66 17c6-5 14-6 19-3-4 6-12 8-19 3z"/><path d="M36 44c3-6 8-9 13-10"/>',
+    "stretch": '<circle cx="60" cy="26" r="7"/><path d="M60 34v26M60 60l-22 12 22 12M60 60l22 12-22 12M60 42l-16 14M60 42l16 14"/>',
+}
+
+
+def teaser(t):
+    """Next-issue teaser: a dark, framed announcement in the manner of an invitation card."""
+    qs = "".join(f'<div><i>{n}</i><span>{q}</span></div>' for n, q in zip(("I.", "II.", "III."), t["questions"]))
+    return f"""    <section class="teaser"><div class="teaser-in">
+      <p class="tz-brand">Grand Central · The Gym</p>
+      <p class="tz-sub">Monthly Wellness Letter</p>
+      <div class="tz-art"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{TEASER_ART[t["art"]]}</svg>{"<b>?</b>" if t["art"] == "apple" else ""}</div>
+      <p class="tz-en">{t["en"]}</p>
+      <h3>{t["title"]}</h3>
+      <p class="tz-lead">{t["lead"]}</p>
+      <div class="tz-q">{qs}</div>
+      <p class="tz-answer">그 답은 {t["month"]}호 웰니스 레터에서 전해 드립니다.</p>
+      <p class="tz-soon">Coming Soon · {t["date"]}</p>
+      <p class="tz-foot">그랜드센트럴 입주사 피트니스 카드 소지 회원 대상 · {t["challenge"]}</p>
+    </div></section>
+"""
+
+
+def info(next_rows, tz=None):
+    nxt = teaser(tz) if tz else ('    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows))
     return sheet("info", "Next Issue & Information", "다음 달 예고 · 이용 안내", "다음 달 예고와<br>이용 안내", "",
-                 '    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows)
+                 nxt
                  + '\n    <h3 class="sub-h">이용 안내</h3>\n'
                  + '    <div class="hero"><img src="../assets/img/entrance.jpg" alt="그랜드센트럴 정문" width="500" height="352" loading="lazy"></div>\n'
                  + "    " + art.fig(art.hours_bar()) + "\n"
@@ -291,7 +317,11 @@ ISSUES.append(dict(
                     ("완주자 추첨", "그린라운지 아메리카노 쿠폰", "50km 완주자 중 5명 · The Gym 명함 쿠폰으로 발급해 드립니다.")])),
         gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         info([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
-              ("2월 챌린지", "체지방량 2kg 감량 챌린지", "인바디 측정으로 시작과 끝을 비교합니다.")])]))
+              ("2월 챌린지", "체지방량 2kg 감량 챌린지", "인바디 측정으로 시작과 끝을 비교합니다.")],
+             tz=dict(art="apple", en="February Issue · The Truth About Fruit", title="과일은<br>건강식품일까요?",
+                     lead="많이 먹을수록 좋은 줄 알았던 과일,<br>정말 그럴까요?",
+                     questions=["식후 디저트로<br>드시고 계신가요?", "하루 얼마나<br>드시는 게 좋을까요?", "언제 드셔야<br>가장 좋을까요?"],
+                     month="2월", date="2027. 02", challenge="2월 챌린지 · 체지방량 2kg 감량"))]))
 
 # ---- 2027-02
 ISSUES.append(dict(
@@ -363,7 +393,11 @@ ISSUES.append(dict(
         results("New Year Running Challenge", "2월 5일"),
         gx(), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         info([("3월호 주제", "유연성, 타고나는 것이 아니라 만들어집니다", "유연성의 의미와 트레이너 처방 스트레칭을 소개해 드립니다."),
-              ("3월 챌린지", "TOUCH THE FLOOR!", "유연성 향상 챌린지입니다.")])]))
+              ("3월 챌린지", "TOUCH THE FLOOR!", "유연성 향상 챌린지입니다.")],
+             tz=dict(art="stretch", en="March Issue · Flexibility", title="유연성,<br>타고나는 걸까요?",
+                     lead="겨우내 굳은 몸,<br>다시 부드러워질 수 있을까요?",
+                     questions=["유연성은<br>타고나는 것일까요?", "스트레칭은<br>매일 해도 될까요?", "한 동작은 얼마나<br>유지해야 할까요?"],
+                     month="3월", date="2027. 03", challenge="3월 챌린지 · TOUCH THE FLOOR!"))]))
 
 # ---- 2027-03
 ISSUES.append(dict(

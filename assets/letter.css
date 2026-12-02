@@ -600,3 +600,28 @@ figure.art figcaption i{font-style:normal;font-family:var(--f-geo);font-size:10p
 .art-row>div{background:var(--paper);border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
 .rx-fig{background:var(--paper);border:0;border-bottom:1px solid var(--rule)}
 .rx-figbig{width:132px;height:142px}
+
+/* next-issue teaser: dark invitation card with a hairline brass frame */
+.teaser{--tz:#B8965E;background:#1F2A33;color:#fff;padding:clamp(14px,3.4vw,26px);text-align:center}
+.teaser-in{border:1px solid rgba(184,150,94,.55);padding:clamp(30px,7vw,58px) clamp(16px,4vw,40px) clamp(26px,6vw,46px);display:grid;justify-items:center}
+.teaser p{margin:0}
+.tz-brand{font-family:Georgia,"Times New Roman","Noto Serif KR",serif;font-size:clamp(12px,2.6vw,16px);letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--tz)}
+.tz-brand::after{content:"";display:block;width:34px;height:1px;background:var(--tz);margin:12px auto 10px}
+.tz-sub{font-family:var(--f-geo);font-size:clamp(9px,2vw,11px);letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.tz-art{position:relative;width:clamp(120px,30vw,170px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(184,150,94,.4);display:grid;place-items:center;margin:clamp(26px,6vw,44px) 0 clamp(22px,5vw,36px);color:var(--tz)}
+.tz-art::before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(184,150,94,.2)}
+.tz-art svg{width:62%;height:auto}
+.tz-art b{position:absolute;left:0;right:0;top:50%;transform:translateY(-38%);font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(20px,5vw,28px);color:var(--tz)}
+.tz-en{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(14px,3.3vw,19px);letter-spacing:.08em;color:var(--tz)}
+.teaser h3{margin:clamp(14px,3vw,22px) 0 0;font-family:var(--f-serif);font-weight:500;font-size:clamp(30px,8.4vw,52px);line-height:1.3;color:#fff}
+.tz-lead{margin-top:clamp(16px,3.6vw,26px)!important;font-size:clamp(13px,3vw,16px);line-height:1.9;color:rgba(255,255,255,.78)}
+.tz-q{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(24px,5vw,38px);border-top:1px solid rgba(184,150,94,.4);border-bottom:1px solid rgba(184,150,94,.4)}
+.tz-q div{padding:clamp(14px,3vw,22px) 6px;display:grid;gap:8px;border-left:1px solid rgba(184,150,94,.4)}
+.tz-q div:first-child{border-left:0}
+.tz-q i{font-style:normal;font-family:Georgia,"Times New Roman",serif;font-size:13px;color:var(--tz)}
+.tz-q span{font-size:clamp(11.5px,2.7vw,14px);line-height:1.7;color:#fff}
+.tz-answer{margin-top:clamp(28px,6vw,46px)!important;font-family:var(--f-serif);font-size:clamp(14px,3.4vw,18px);color:#fff}
+.tz-soon{margin-top:12px!important;font-family:var(--f-geo);font-weight:500;font-size:clamp(10px,2.2vw,12px);letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:var(--tz)}
+.tz-foot{margin-top:16px!important;font-size:clamp(9.5px,2vw,11px);color:rgba(255,255,255,.5)}
+.tz-art svg{width:78%}
+.tz-art b{transform:translateY(-30%)}
