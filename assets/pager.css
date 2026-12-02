@@ -1,0 +1,26 @@
+/* slides inside a popup */
+.pg-nav{position:sticky;top:-48px;z-index:3;margin:-10px 0 -8px;padding:10px 0;background:var(--paper);display:grid;grid-template-columns:36px minmax(0,1fr) auto 36px;gap:12px;align-items:center;border-bottom:1px solid var(--rule)}
+.pg-nav button{width:36px;height:36px;border:1px solid var(--rule);background:var(--white);font-size:20px;line-height:1;color:var(--ink);cursor:pointer}
+.pg-nav button:hover:not(:disabled){border-color:var(--ink)}
+.pg-nav button:disabled{opacity:.3;cursor:default}
+.pg-dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pg-dots i{display:block;width:18px;height:2px;background:var(--rule);cursor:pointer;transition:background .25s,width .25s}
+.pg-dots i.on{background:var(--ink);width:30px}
+.pg-count{font-family:var(--f-geo);font-size:12px;letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums}
+.pg-track{display:flex;gap:32px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:flex-start;transition:height .3s ease;min-width:0}
+.pg-track::-webkit-scrollbar{display:none}
+.pg-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;gap:26px;align-content:start;padding-bottom:6px}
+.pg-slide>.sub-h:first-child,.pg-slide>h3:first-child{margin-top:0}
+@media (max-width:640px){
+  .pg-nav{grid-template-columns:minmax(0,1fr) auto}
+  .pg-nav button{display:none}
+  /* In This Issue: cards in a row, swiped sideways */
+  .idx{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:10px;border-top:0;padding-bottom:4px}
+  .idx::-webkit-scrollbar{display:none}
+  .idx button,.idx button:nth-child(n){flex:0 0 46%;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:16px 14px 16px;min-height:168px;border:1px solid var(--rule);background:var(--white)}
+  .idx .ti{width:44px;height:44px;margin:0 0 8px;align-self:flex-start}
+  .idx b{font-size:15px;line-height:1.45}
+  .idx b br{display:initial}
+  .idx .d{margin-top:auto;padding-top:6px}
+  .idx button::after{top:20px;right:14px;margin-top:0}
+}

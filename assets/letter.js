@@ -3,13 +3,51 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,"0");
 
 /* ---------- popups ---------- */
-function openSheet(id){const d=document.getElementById(id);if(!d)return;$$("dialog[open]").forEach(x=>{if(x!==d)x.close()});if(!d.open)d.showModal();document.documentElement.classList.add("locked");d.querySelector(".sheet-body").scrollTop=0}
+function openSheet(id){const d=document.getElementById(id);if(!d)return;$$("dialog[open]").forEach(x=>{if(x!==d)x.close()});if(!d.open)d.showModal();document.documentElement.classList.add("locked");d.querySelector(".sheet-body").scrollTop=0;const pg=d.querySelector(".page");if(pg&&pg._pagerReset)pg._pagerReset()}
 $$("[data-open]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.open)));
 $$("dialog.sheet").forEach(d=>{
   d.addEventListener("close",()=>{if(!$$("dialog[open]").length)document.documentElement.classList.remove("locked")});
   d.querySelector("[data-close]").addEventListener("click",()=>d.close());
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
+
+/* ---------- pages inside a popup: long content is split into slides that are swiped sideways ----------
+   A new slide starts at each numbered part, each sub-heading and the upload panel. Popups with a single block stay as they are. */
+function paginate(page){
+  if(page.querySelector(".rx")||page.closest(".teaser-body"))return;
+  const head=page.querySelector(":scope>.pg-head"),kids=[...page.children].filter(k=>k!==head);
+  const starts=k=>k.matches("h3.sub-h, section.part, #cert");
+  let groups=[],cur=null;
+  kids.forEach(k=>{if(!cur||starts(k)){cur=[];groups.push(cur)}cur.push(k)});
+  /* a sub-heading left alone (it introduces numbered parts) joins the slide after it */
+  groups=groups.reduce((a,g)=>{const p=a[a.length-1];if(p&&p.length===1&&p[0].matches("h3.sub-h"))p.push(...g);else a.push(g);return a},[]);
+  if(groups.length<2)return;
+  const nav=document.createElement("div"),track=document.createElement("div");nav.className="pg-nav";track.className="pg-track";
+  groups.forEach(g=>{const s=document.createElement("section");s.className="pg-slide";g.forEach(k=>s.appendChild(k));track.appendChild(s)});
+  nav.innerHTML=`<button type="button" class="pg-prev" aria-label="이전 장">‹</button><span class="pg-dots">${groups.map(()=>"<i></i>").join("")}</span><span class="pg-count"></span><button type="button" class="pg-next" aria-label="다음 장">›</button>`;
+  page.append(nav,track);
+  const slides=[...track.children],dots=[...nav.querySelectorAll(".pg-dots i")],sb=page.closest(".sheet-body");
+  let at=-1;
+  const go=i=>track.scrollTo({left:slides[Math.max(0,Math.min(slides.length-1,i))].offsetLeft-track.offsetLeft,behavior:"smooth"});
+  function sync(){
+    const i=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/(track.clientWidth||1))));
+    track.style.height=slides[i].offsetHeight+"px"; /* the page is only as tall as the slide being read */
+    if(i===at)return;
+    if(at!==-1&&sb){const top=nav.offsetTop-12;if(sb.scrollTop>top)sb.scrollTo({top,behavior:"smooth"})}
+    at=i;dots.forEach((d,k)=>d.classList.toggle("on",k===i));
+    nav.querySelector(".pg-count").textContent=pad(i+1)+" / "+pad(slides.length);
+    nav.querySelector(".pg-prev").disabled=i===0;nav.querySelector(".pg-next").disabled=i===slides.length-1;
+  }
+  nav.querySelector(".pg-prev").addEventListener("click",()=>go(at-1));
+  nav.querySelector(".pg-next").addEventListener("click",()=>go(at+1));
+  dots.forEach((d,k)=>d.addEventListener("click",()=>go(k)));
+  let t;track.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(sync,60)});
+  new ResizeObserver(sync).observe(track);slides.forEach(s=>new ResizeObserver(sync).observe(s));
+  page._pagerReset=()=>{track.scrollLeft=0;sync()};
+}
+$$("dialog.sheet .page").forEach(paginate);
+/* bring an element's slide into view (used by "인증하러 가기") */
+window.GC_reveal=el=>{const s=el&&el.closest(".pg-slide");if(s){const tr=s.parentElement;tr.scrollTo({left:s.offsetLeft-tr.offsetLeft})}};
 
 /* ---------- tabs ---------- */
 function showTab(box,key){

@@ -50,6 +50,7 @@ def head(title, depth, guard=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="{up}assets/letter.css">
+<link rel="stylesheet" href="{up}assets/pager.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
@@ -58,7 +59,7 @@ def head(title, depth, guard=""):
 
 
 FOOT = f"""
-<footer class="foot"><div class="wrap">{SVG['lock']}<span>Members Only · {HOURS} · 문의 The Gym 데스크 02-6411-6154</span><span>Operated by Haevichi Hotels &amp; Resorts</span></div></footer>
+<footer class="foot"><div class="wrap">{SVG['lock']}<span>Members Only · {HOURS} · 문의 The Gym 데스크 <span style="white-space:nowrap">02-6411-6154</span></span><span>Operated by Haevichi Hotels &amp; Resorts</span></div></footer>
 """
 
 

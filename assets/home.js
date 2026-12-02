@@ -44,5 +44,5 @@ function drawCh(){
 }
 document.addEventListener("gc-status",drawCh);drawCh();
 const go=$("#tdGo");
-if(go)go.addEventListener("click",()=>{openSheet("dlg-challenge");setTimeout(()=>{const c=document.getElementById("cert");if(c)c.scrollIntoView({block:"start"})},400)});
+if(go)go.addEventListener("click",()=>{openSheet("dlg-challenge");setTimeout(()=>{const c=document.getElementById("cert");if(c&&window.GC_reveal)window.GC_reveal(c)},350)});
 })();
