@@ -24,3 +24,5 @@
   .idx .d{margin-top:auto;padding-top:6px}
   .idx button::after{top:20px;right:14px;margin-top:0}
 }
+/* the editor's note can be folded again after it is opened */
+@media (max-width:640px){.ednote.open .note-more{display:inline-block}}

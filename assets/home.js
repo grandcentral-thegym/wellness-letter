@@ -13,7 +13,11 @@ if(hello){hello.innerHTML=`<b>${m&&m.name?`<button type="button" class="who-btn"
   const w=$("#whoBtn");if(w)w.addEventListener("click",()=>window.GC_showCard&&window.GC_showCard())} /* tapping the name shows the member card */
 
 /* phone: the editor's note shows its first paragraph until "더 읽기" is pressed; the bottom bar's 홈 returns to the top */
-const more=$("#noteMore");if(more)more.addEventListener("click",()=>{more.closest(".ednote").classList.add("open")});
+const more=$("#noteMore");if(more)more.addEventListener("click",()=>{
+  const box=more.closest(".ednote"),open=box.classList.toggle("open");
+  more.textContent=open?"여는 글 접기":"여는 글 더 읽기";more.setAttribute("aria-expanded",open);
+  if(!open)box.scrollIntoView({block:"nearest",behavior:"smooth"}); /* folding returns to the start of the note */
+});
 const home=$("#tabHome");if(home)home.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
 
 /* tip of the day: one of this issue's tips, changing daily */
