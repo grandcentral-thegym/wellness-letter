@@ -425,7 +425,7 @@ ISSUES.append(dict(
 # --------------------------------------------------------------------------- pages
 def issue_page(it):
     tiles = "\n".join(
-        f'    <button type="button" data-open="dlg-{k}"><span class="ti">{_ic(ICONS[it.get("icons", {}).get(k, TILE_ICON[k])])}</span><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t}</b><span class="d">{d}</span></button>'
+        f'    <button type="button" data-open="dlg-{k}"><span class="ti">{_ic(ICONS[it.get("icons", {}).get(k, TILE_ICON[k])])}</span><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t.replace("<br>", " <br>")}</b><span class="d">{d}</span></button>'
         for i, (k, lbl, t, d) in enumerate(it["tiles"], 1))
     prizes = dl(it["prizes"])
     note = "\n".join(f"    <p>{t}</p>" for t in it["note"])
