@@ -37,7 +37,12 @@ addEventListener("hashchange",fromHash);setTimeout(fromHash,0);
 (()=>{const R=window.ROUTINE;if(!R||!$("#rxSteps"))return;
  const STEPS=R.steps,SEC=R.sec||30,TOTAL=SEC*STEPS.length;
  /* each move is listed with its drawing when the issue provides one */
- $("#rxSteps").innerHTML=STEPS.map(x=>`<li class="${x.fig?"has-fig":""}"><span class="m">${x.fig?`<span class="rx-fig">${x.fig}</span>`:""}${SEC}<small>sec</small></span><div><b>${x.t}</b><ul>${x.mv.map(m=>`<li>${m}</li>`).join("")}</ul></div></li>`).join("");
+ $("#rxSteps").innerHTML=STEPS.map((x,i)=>`<li class="${x.fig?"has-fig":""}"><span class="m"><i class="rx-no">${pad(i+1)}</i>${x.fig?`<span class="rx-fig">${x.fig}</span>`:""}<span class="rx-sec">${SEC}<small>sec</small></span></span><div><b>${x.t}</b><ul>${x.mv.map(m=>`<li>${m}</li>`).join("")}</ul></div></li>`).join("");
+ /* the moves sit side by side and are swiped; the list follows the timer to the current move */
+ const list=$("#rxSteps");let shown=-1;
+ const center=(i,smooth)=>{const li=list.children[i];if(li)list.scrollTo({left:li.offsetLeft-list.offsetLeft-(list.clientWidth-li.clientWidth)/2,behavior:smooth?"smooth":"auto"})};
+ const by=d=>list.scrollBy({left:d*(list.children[0].clientWidth+10),behavior:"smooth"});
+ if($("#rxPrev")){$("#rxPrev").addEventListener("click",()=>by(-1));$("#rxFwd").addEventListener("click",()=>by(1))}
  $("#rxSeg").innerHTML=STEPS.map(()=>`<i style="flex:1"><b></b></i>`).join("");
  let left=TOTAL,run=false,tick=null,last=0,ac=null,wl=null;
  const stepAt=()=>Math.min(STEPS.length,Math.floor((TOTAL-left)/SEC));
@@ -48,7 +53,9 @@ addEventListener("hashchange",fromHash);setTimeout(fromHash,0);
    [...$("#rxSteps").children].forEach((li,i)=>{li.classList.toggle("on",(run||left<TOTAL)&&i===si&&left>0);li.classList.toggle("done",i<si)});
    $("#rxGo").textContent=left<=0?"다시 하기":run?"일시정지":left<TOTAL?"이어서":"타이머 시작";
    /* the drawing of the current move, large, above the clock */
-   const f=$("#rxFig");if(f){const cur=Math.min(si,STEPS.length-1);if(f.dataset.i!==String(cur)){f.dataset.i=cur;f.innerHTML=STEPS[cur].fig||""}}}
+   const cur=Math.min(si,STEPS.length-1);
+   const f=$("#rxFig");if(f&&f.dataset.i!==String(cur)){f.dataset.i=cur;f.innerHTML=STEPS[cur].fig||""}
+   if(shown!==cur){if(shown!==-1||cur>0)center(cur,true);shown=cur}}
  /* step-change cue: short beep + vibration, so the screen need not be watched while moving */
  function cue(end){
    try{navigator.vibrate&&navigator.vibrate(end?[200,100,200]:200)}catch(e){}

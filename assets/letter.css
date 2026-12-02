@@ -660,3 +660,26 @@ figure.art figcaption i{font-style:normal;font-family:var(--f-geo);font-size:10p
 /* teaser page: only the card is dark; the page around it stays the letter's paper */
 .teaser-body{background:var(--paper);padding-top:48px}
 .teaser-body .teaser{padding:clamp(14px,3.4vw,26px)}
+
+/* routine: timer on top, the moves as cards in a row that is swiped sideways */
+.rx{grid-template-columns:1fr;gap:22px}
+.rx-timer{max-width:520px;width:100%;margin:0 auto}
+.rx-list{min-width:0;display:grid;gap:10px}
+.rx-nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rx-nav button{width:36px;height:36px;border:1px solid var(--rule);background:var(--white);font-size:20px;line-height:1;color:var(--ink);cursor:pointer;margin-left:6px}
+.rx-nav button:hover{border-color:var(--ink)}
+.rx-steps{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;border-top:0;padding:2px 0 10px;scrollbar-width:thin}
+.rx-steps>li,.rx-steps>li.has-fig{flex:0 0 210px;scroll-snap-align:center;display:grid;grid-template-columns:1fr;gap:10px;align-content:start;align-items:start;padding:14px 14px 16px;border:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--white);transition:border-color .3s,opacity .3s}
+.rx-steps>li.on{box-shadow:none;padding-left:14px;border-color:var(--ink)}
+.rx-steps>li.done{opacity:.45;color:inherit}
+.rx-steps>li.has-fig .m{display:grid;grid-template-columns:1fr auto;align-items:start;justify-items:stretch;font-size:12px;color:var(--muted)}
+.rx-no{font-style:normal;font-family:var(--f-geo);font-size:12px;letter-spacing:.1em;color:#A07E4F}
+.rx-sec{font-family:var(--f-geo);text-align:right}
+.rx-steps>li.has-fig .rx-fig{grid-column:1/-1;width:112px;margin:2px auto 0;background:none;border:0}
+.rx-steps b{font-family:var(--f-serif);font-weight:400;font-size:16px}
+.rx-steps ul{font-size:13px;line-height:1.7}
+@media (max-width:640px){
+  .rx-steps>li,.rx-steps>li.has-fig{flex-basis:68%}
+  .rx-nav button{display:none}
+  .rx-steps{scrollbar-width:none}.rx-steps::-webkit-scrollbar{display:none}
+}

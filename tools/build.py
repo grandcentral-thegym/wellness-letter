@@ -262,7 +262,10 @@ TIMER = """    <div class="rx">
           <button class="btn ghost" type="button" id="rxReset">처음부터</button>
         </div>
       </div>
-      <ol class="rx-steps" id="rxSteps"></ol>
+      <div class="rx-list">
+        <div class="rx-nav"><span class="small">옆으로 넘겨 다음 동작을 미리 보실 수 있습니다.</span><span><button type="button" id="rxPrev" aria-label="이전 동작 보기">‹</button><button type="button" id="rxFwd" aria-label="다음 동작 보기">›</button></span></div>
+        <ol class="rx-steps" id="rxSteps"></ol>
+      </div>
     </div>"""
 
 OVERVIEW = lambda name, period, goal, how: dl([
