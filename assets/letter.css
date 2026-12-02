@@ -657,3 +657,6 @@ figure.art figcaption i{font-style:normal;font-family:var(--f-geo);font-size:10p
 .hb-note{margin:4px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink-2);max-width:30em}
 .dl dd a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
 @media (prefers-reduced-motion:reduce){.slides img{animation:none}.slides img:first-child{opacity:1}}
+/* teaser page: only the card is dark; the page around it stays the letter's paper */
+.teaser-body{background:var(--paper);padding-top:48px}
+.teaser-body .teaser{padding:clamp(14px,3.4vw,26px)}
