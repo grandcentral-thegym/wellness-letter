@@ -70,6 +70,25 @@ TABBAR = f"""
 """
 
 
+# Line drawings for the "In This Issue" tiles: one per page, in the same thin stroke as the rest of the letter.
+ICONS = {
+    "heart": '<path d="M12 20s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7 2.8C19 15.6 12 20 12 20z"/><path d="M3 12.6h5l1.5-3 2.6 5.6 1.5-2.6H21"/>',
+    "timer": '<circle cx="12" cy="13.5" r="6.5"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5M12 3.5V7"/>',
+    "flag": '<path d="M6 21V4"/><path d="M6 5h11l-2.2 3.5L17 12H6"/>',
+    "apple": '<path d="M12 8c-1.6-1.4-4.2-1.2-5.4.6-1.5 2.2-.9 6 1 8.6 1 1.4 2.4 2.2 4.4 1.3 2 .9 3.4.1 4.4-1.3 1.9-2.6 2.5-6.4 1-8.6C16.2 6.8 13.6 6.6 12 8z"/><path d="M12 8c0-1.8.8-3.2 2.4-4"/>',
+    "meal": '<path d="M7 3.5v7.5M5 3.5v4a2 2 0 0 0 4 0v-4M7 11v9.5"/><path d="M16.5 3.5c-1.6 1.2-2.5 3.6-2.5 6.5v2.5h2.5v8"/>',
+    "scale": '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="M8.5 9.6a5 5 0 0 1 7 0M12 10l1.6-2.2"/>',
+    "stretch": '<circle cx="6.5" cy="6.5" r="1.8"/><path d="M6.8 9c.6 2.8 2.6 4.6 6 5l6.2.6M12.8 14l-2.6 5.5M9.2 10.2l5.3-2.7"/>',
+    "pose": '<circle cx="12" cy="6" r="1.8"/><path d="M12 8.5v5M7 19c2-.4 3.6-2 5-5.5 1.4 3.5 3 5.1 5 5.5M8 12l4 1.5 4-1.5M4.5 20.5h15"/>',
+    "ruler": '<path d="M4 15.5 15.5 4l4.5 4.5L8.5 20z"/><path d="M8 11.5l1.8 1.8M10.5 9l1.8 1.8M13 6.5l1.8 1.8"/>',
+    "trophy": '<path d="M8 4.5h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2c0 2.4 1.2 3.8 3 4.2M16 6h2.8c0 2.4-1.2 3.8-3 4.2M12 13v3.5M8.5 19.5h7M10 16.5h4"/>',
+    "calendar": '<rect x="4.5" y="5.5" width="15" height="14" rx="1.5"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14h2.5M13.5 14H15"/>',
+    "dumbbell": '<path d="M4 9.5v5M7 7.5v9M17 7.5v9M20 9.5v5M7 12h10"/>',
+    "next": '<circle cx="12" cy="12" r="8.5"/><path d="M10.5 8.5 14 12l-3.5 3.5"/>',
+}
+TILE_ICON = {"letter": "heart", "routine": "timer", "challenge": "flag", "results": "trophy", "gx": "calendar", "pt": "dumbbell", "info": "next"}
+
+
 def sheet(key, lbl, title, h2, lede, body, wide=False):
     return f"""
 <dialog class="sheet" id="dlg-{key}" aria-labelledby="dlg-{key}-t">
@@ -258,7 +277,7 @@ ISSUES.append(dict(
 
 # ---- 2027-02
 ISSUES.append(dict(
-    id="2027-02", no="02", month="February 2027", ko="2월호", theme="과일", tag="Smart Fruit",
+    id="2027-02", no="02", month="February 2027", ko="2월호", theme="과일", tag="Smart Fruit", icons=dict(letter="apple", routine="meal", challenge="scale"),
     hero=("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), ch=("2월 체지방 감량 챌린지", "2027-02-01", "2027-02-28"),
     cert=dict(type="pair", unit="kg", goal=2, label="체지방량 (kg)", photo=True),
     h1="과일은<br>건강식품일까요?",
@@ -328,7 +347,7 @@ ISSUES.append(dict(
 
 # ---- 2027-03
 ISSUES.append(dict(
-    id="2027-03", no="03", month="March 2027", ko="3월호", theme="유연성", tag="Flexibility",
+    id="2027-03", no="03", month="March 2027", ko="3월호", theme="유연성", tag="Flexibility", icons=dict(letter="stretch", routine="pose", challenge="ruler"),
     hero=("gym-floor.jpg", "매트와 운동 기구가 놓인 The Gym 전경"), ch=("3월 유연성 챌린지", "2027-03-01", "2027-03-31"),
     cert=dict(type="count", unit="회", goal=8, label="", photo=False),
     h1="유연성, 타고나는 것이 아니라<br>만들어집니다",
@@ -406,7 +425,7 @@ ISSUES.append(dict(
 # --------------------------------------------------------------------------- pages
 def issue_page(it):
     tiles = "\n".join(
-        f'    <button type="button" data-open="dlg-{k}"><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t}</b><span class="d">{d}</span></button>'
+        f'    <button type="button" data-open="dlg-{k}"><span class="ti">{_ic(ICONS[it.get("icons", {}).get(k, TILE_ICON[k])])}</span><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t}</b><span class="d">{d}</span></button>'
         for i, (k, lbl, t, d) in enumerate(it["tiles"], 1))
     prizes = dl(it["prizes"])
     note = "\n".join(f"    <p>{t}</p>" for t in it["note"])
