@@ -21,8 +21,8 @@ const cardHTML=()=>{const d=new Date(m.agreedAt),since=isNaN(d)?"":d.getFullYear
 /* a line about right now, in Seoul time. Weekday hours 06:30–22:00, closed for cleaning 10–11 and 15–16. */
 function nowLine(){
   const k=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"})),day=k.getDay(),h=k.getHours(),t=h*60+k.getMinutes();
-  const helloByTime=h>=5&&h<11?"좋은 아침입니다":h<17?"좋은 오후입니다":h<22?"좋은 저녁입니다":"편안한 밤 되세요";
-  const hello="최윤정 바보"; /* temporary test wording; set back to helloByTime to restore the time-of-day greeting */
+  /* greeting in a hotel concierge tone, by time of day */
+  const hello=h>=5&&h<11?"가벼운 하루의 시작을 함께합니다":h<17?"잠시 숨을 고르는 오후 되시길 바랍니다":h<22?"오늘 하루도 수고 많으셨습니다":"편안한 밤 보내시길 바랍니다";
   let open;
   if(day===0||day===6)open="The Gym은 월요일 06:30에 엽니다";
   else if(t<390)open="The Gym은 오늘 06:30에 엽니다";
