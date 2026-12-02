@@ -489,3 +489,12 @@ html.gated body>*:not(.gate){display:none!important}
 .adm #aView{display:grid;gap:14px}
 @media (max-width:640px){.adm-tools{grid-template-columns:1fr 1fr}.adm-tools .inp{grid-column:1/-1}}
 .adm #aRows{display:grid;gap:14px}
+
+/* cover theme tag and sub copy; editor's note on the front page */
+.cover-tag{font-family:var(--f-geo);font-weight:400;font-size:clamp(20px,4.6vw,30px);letter-spacing:.3em;text-transform:uppercase;color:#fff;margin-top:2px}
+.cover-sub{margin:0;font-size:14px;line-height:1.7;color:rgba(255,255,255,.9);max-width:34em}
+.cover-txt h1{font-size:clamp(24px,5.2vw,36px)}
+.ednote{padding:26px 0 34px;display:grid;gap:12px}
+.ednote p{margin:0;font-size:15px;line-height:1.9;color:var(--ink-2);max-width:40em}
+.ednote p:first-of-type{font-family:var(--f-serif);font-size:17px;color:var(--ink)}
+@media (max-width:640px){.cover img{aspect-ratio:3/4}}

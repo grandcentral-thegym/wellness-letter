@@ -29,7 +29,7 @@ const TEST_OPEN = true;
    type "count" : 실천한 날 수를 셉니다 (하루 한 번) */
 const CHALLENGES = {
   "2027-01": { title: "New Year Running Challenge", type: "sum", unit: "km", goal: 50, start: "2027-01-01", end: "2027-01-25", min: 0.1, max: 60, photo: true },
-  "2027-02": { title: "체성분 체크 챌린지", type: "pair", unit: "kg", goal: 1, start: "2027-02-01", end: "2027-02-28", min: 1, max: 100, photo: true, kinds: ["시작", "최종"] },
+  "2027-02": { title: "체지방량 2kg 감량 챌린지", type: "pair", unit: "kg", goal: 2, start: "2027-02-01", end: "2027-02-28", min: 1, max: 100, photo: true, kinds: ["시작", "최종"] },
   "2027-03": { title: "TOUCH THE FLOOR!", type: "count", unit: "회", goal: 8, start: "2027-03-01", end: "2027-03-31", photo: false }
 };
 
