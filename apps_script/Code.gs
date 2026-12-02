@@ -73,7 +73,16 @@ function sheet_(month) {
   return sh;
 }
 
-/* 입장할 때 받은 회원 정보(이름·입주사·휴대폰·동의 시각)를 "회원" 탭에 기록합니다. 같은 번호는 한 줄로 유지합니다. */
+/* 회원 탭에 이 번호가 같은 입주사·이름으로 등록되어 있는지 확인합니다 */
+function isMember_(name, tenant, phone) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MEMBER_SHEET), ph = phone_(phone);
+  if (!sh || sh.getLastRow() < 2 || !ph) return false;
+  return sh.getRange(2, 1, sh.getLastRow() - 1, MEMBER_HEADER.length).getValues().some(function (r) {
+    return String(r[3]) === ph && key_(String(r[1]), String(r[2])) === key_(name, tenant);
+  });
+}
+
+/* 입장할 때 받은 회원 정보(이름·입주사·휴대폰·동의 시각)를 "회원" 탭에 기록합니다. 한 번호는 한 회원만 등록됩니다. */
 function register_(d) {
   const name = clean_(d.name, 30), tenant = clean_(d.tenant, 40), phone = phone_(d.phone);
   if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
@@ -95,9 +104,17 @@ function register_(d) {
     const n = sh.getLastRow();
     const phones = n > 1 ? sh.getRange(2, 4, n - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
     const at = phones.indexOf(phone);
-    if (at >= 0) sh.getRange(at + 2, 1, 1, row.length).setValues([row]);
-    else sh.appendRow(row);
-    return json_({ ok: true });
+    if (at >= 0) {
+      /* 한 번호는 한 회원만: 입주사와 이름이 처음 등록한 것과 같으면 로그인, 다르면 받지 않습니다.
+         어느 입주사·이름으로 등록되어 있는지는 알려 주지 않습니다. */
+      const cur = sh.getRange(at + 2, 1, 1, MEMBER_HEADER.length).getValues()[0];
+      if (key_(String(cur[1]), String(cur[2])) !== key_(name, tenant)) {
+        return json_({ ok: false, code: "taken", error: "이미 등록된 휴대폰 번호입니다. 처음 등록하신 입주사와 성명으로 들어와 주세요. 정보 변경은 The Gym 데스크에 문의해 주세요." });
+      }
+      return json_({ ok: true, existing: true, agreedAt: String(cur[4]) });
+    }
+    sh.appendRow(row);
+    return json_({ ok: true, existing: false, agreedAt: agreed });
   } finally {
     lock.releaseLock();
   }
@@ -154,7 +171,8 @@ function doPost(e) {
 
   const name = clean_(d.name, 30), tenant = clean_(d.tenant, 40);
   if (!name || !tenant) return fail_("성함과 입주사를 입력해 주세요.");
-  if (!phone_(d.phone)) return fail_("회원 정보가 필요합니다. 레터 맨 아래 '멤버 카드 보기'에서 정보를 다시 입력해 주세요.");
+  if (!phone_(d.phone)) return fail_("회원 정보가 필요합니다. 로그아웃한 뒤 다시 들어와 주세요.");
+  if (!isMember_(name, tenant, d.phone)) return fail_("회원 등록이 확인되지 않습니다. 로그아웃한 뒤 처음 등록하신 정보로 다시 들어와 주세요.");
 
   const t = today_();
   let mark = "";

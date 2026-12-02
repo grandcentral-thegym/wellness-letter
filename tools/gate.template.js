@@ -10,7 +10,7 @@ const save=()=>{try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
 const esc=t=>{const d=document.createElement("div");d.textContent=t??"";return d.innerHTML};
 const send=()=>fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
   body:JSON.stringify({action:"register",name:m.name,tenant:m.tenant,phone:m.phone,agreedAt:m.agreedAt})})
-  .then(r=>r.json()).then(j=>{if(j.ok){m.sent=true;save()}});
+  .then(r=>r.json()).then(j=>{if(j.ok){m.sent=true;if(j.agreedAt)m.agreedAt=j.agreedAt;save()}return j});
 
 /* member card: looks like a hotel key card */
 const cardHTML=()=>{const d=new Date(m.agreedAt),since=isNaN(d)?"":d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0");
@@ -43,7 +43,8 @@ window.GC_nowLine=nowLine;
 
 /* ---------- already a member: letter opens directly; the card stays reachable from the footer ---------- */
 if(m&&T.includes(m.tenant)&&m.name&&m.phone&&m.agreedAt){
-  if(!m.sent&&API)send().catch(()=>{}); /* registration did not reach the sheet last time: try again quietly */
+  /* registration did not reach the sheet last time: try again quietly. If the number turns out to belong to another member, sign out. */
+  if(!m.sent&&API)send().then(j=>{if(j&&j.code==="taken"){try{localStorage.removeItem(MK);localStorage.removeItem("gc-me")}catch(e){}location.reload()}}).catch(()=>{});
   const logout=()=>{try{localStorage.removeItem(MK);localStorage.removeItem("gc-me")}catch(e){}location.reload()};
   /* the member card opens from the greeting on the front page (assets/home.js) */
   window.GC_showCard=()=>{
@@ -94,9 +95,13 @@ addEventListener("DOMContentLoaded",()=>{
     if(!/^[가-힣]{2,5}$/.test(name)&&!/^[A-Za-z]+(?:[ .'-]+[A-Za-z]+)*$/.test(name)||name.replace(/[^A-Za-z가-힣]/g,"").length<2)return err("성명을 한글 2~5자 또는 영문으로 입력해 주세요.");
     if(!/^01[016789]\d{7,8}$/.test(phone))return err("휴대폰 번호를 다시 확인해 주세요.");
     if(!f.a.checked)return err("개인정보 수집·이용에 동의해 주셔야 레터를 보실 수 있습니다.");
-    m={tenant:f.t.value,name,phone,agreedAt:new Date().toISOString(),sent:false};save();
+    m={tenant:f.t.value,name,phone,agreedAt:new Date().toISOString(),sent:false};
     const b=f.querySelector(".btn");b.disabled=true;b.textContent="카드를 준비하고 있습니다";err("");
-    if(API){try{await send()}catch(e){}} /* if the sheet cannot be reached now, entry still works and it is retried on the next visit */
+    /* one mobile number, one member: the sheet accepts a new number, or a known number with the same tenant and name (a login) */
+    if(API){try{const j=await send();
+      if(j&&!j.ok){m=null;b.disabled=false;b.textContent="멤버 카드 받기";return err(j.error||"등록하지 못했습니다. 잠시 후 다시 시도해 주세요.")}
+    }catch(e){}} /* if the sheet cannot be reached now, entry still works and it is retried on the next visit */
+    save();
     /* issue the member card, then open the letter */
     f.className="gate-card issued";
     f.innerHTML=`<span class="lbl">Welcome</span><h1>${esc(m.name)} 님, 환영합니다</h1>`+cardHTML()+
