@@ -116,9 +116,33 @@ def gx():
                  + '\n    <p class="small">선착순으로 참여하실 수 있으며, 세부 운영 방식은 The Gym 데스크 기준에 따릅니다.</p>')
 
 
-def pt(name, desc):
-    return sheet("pt", "PT Promotion", "PT 프로모션", name.replace(" PT ", "<br>PT "), desc,
-                 '    <p class="small">프로모션의 기간과 혜택, 대상은 확정되는 대로 안내해 드립니다. 문의는 The Gym 데스크로 부탁드립니다.</p>')
+def pt(name, desc, winter=False):
+    """PT promotion page. winter=True shows the Winter PT Reward promotion as on the in-gym POP."""
+    if not winter:
+        return sheet("pt", "PT Promotion", "PT 프로모션", name.replace(" PT ", "<br>PT "), desc,
+                     '    <p class="small">프로모션의 기간과 혜택, 대상은 확정되는 대로 안내해 드립니다. 문의는 The Gym 데스크로 부탁드립니다.</p>')
+    return sheet("pt", "The Gym · Personal Training", "Winter PT Reward", "Winter PT Reward<br>Promotion", "Move More, Reward More. " + desc,
+                 dl([("대상", "입주사 전 직원", ""), ("접수", "4층 The Gym", "선착순으로 모집합니다."), ("혜택", "운동복 제공 · 회원권 증정 · 추가 세션", "")])
+                 + """
+    <h3 class="sub-h">프로그램과 가격</h3>
+    <div class="tbl pt-tbl"><table>
+      <thead><tr><th>횟수</th><th>추가 세션</th><th>가격</th></tr></thead>
+      <tbody>
+        <tr><td class="t">8회</td><td class="t">+ 2회</td><td class="t">616,000원</td></tr>
+        <tr><td class="t">12회</td><td class="t">+ 3회</td><td class="t">924,000원</td></tr>
+        <tr><td class="t">16회</td><td class="t">+ 4회</td><td class="t">1,232,000원</td></tr>
+        <tr><td class="t">20회</td><td class="t">+ 5회</td><td class="t">1,540,000원</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">가격은 VAT 포함입니다.</p>
+    <h3 class="sub-h">추가 세션 안내</h3>
+    <ul class="rules">
+      <li>프로모션 추가 세션은 등록 고객 중 아래 내용을 달성하신 분께 제공됩니다.</li>
+      <li>운동 횟수에 따른 리워드: PT 수업을 포함하여 한 달에 12회 달성 시 세션 1회, 16회 달성 시 세션 2회를 추가로 드립니다.</li>
+      <li>1일 1회 The Gym 출석 및 30분 이상 운동 시 인정되며, 리워드 PT 세션은 최대 2회까지 추가로 제공됩니다.</li>
+      <li>증정되는 회원권은 PT 소진 기간만큼 이용하실 수 있습니다.</li>
+    </ul>
+    <p class="notice">자세한 사항은 4층 The Gym 피트니스 데스크에 문의해 주시기 바랍니다.</p>""")
 
 
 def info(next_rows):
@@ -180,7 +204,7 @@ ISSUES.append(dict(
            ("routine", "Trainer&#8217;s Prescription", "하루 5분<br>순환 루틴", "타이머와 함께 따라 하기"),
            ("challenge", "Wellness Challenge", "New Year<br>Running Challenge", "트레드밀 누적 50km"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
-           ("pt", "PT Promotion", "WINTER PT<br>REWARD", "1:1 맞춤 PT 프로그램"),
+           ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
            ("info", "Next Issue", "2월호 예고 ·<br>이용 안내", "과일은 건강식품일까요?")],
     routine=dict(sec=30, steps=[
         ("제자리 걷기", ["팔을 자연스럽게 앞뒤로 흔들며 제자리에서 가볍게 걷습니다", "천천히 체온을 올리며 시작합니다"]),
@@ -228,7 +252,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">시상</h3>\n'
               + dl([("누적 거리 상위", "해비치 어메니티 (바디로션)", "누적 거리 1~3위, 3명"),
                     ("완주자 추첨", "그린라운지 아메리카노 쿠폰", "50km 완주자 중 5명 · The Gym 명함 쿠폰으로 발급해 드립니다.")])),
-        gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다."),
+        gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         info([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
               ("2월 챌린지", "체지방량 2kg 감량 챌린지", "인바디 측정으로 시작과 끝을 비교합니다.")])]))
 
@@ -253,7 +277,7 @@ ISSUES.append(dict(
            ("challenge", "Wellness Challenge", "Body Reset<br>Challenge", "체지방량 2kg 감량"),
            ("results", "January Results", "러닝 챌린지<br>결과", "2월 5일 발표"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
-           ("pt", "PT Promotion", "WINTER PT<br>REWARD", "1:1 맞춤 PT 프로그램"),
+           ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
            ("info", "Next Issue", "3월호 예고 ·<br>이용 안내", "유연성")],
     sheets=lambda: [
         sheet("letter", "Wellness Insight · Smart Fruit", "이달의 건강 정보", "과일에 관한<br>오해와 진실",
@@ -298,7 +322,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>시작과 종료 측정은 동일한 조건(시간대, 공복 여부, 복장)으로 진행합니다.</li><li>The Gym 측정실(4층)의 인바디 결과지만 인정합니다.</li><li>무리한 식사 제한이나 단기간의 급격한 감량은 권장하지 않습니다. 건강 상태에 따라 목표를 조정해 참여해 주시기 바랍니다.</li></ul>'),
         results("New Year Running Challenge", "2월 5일"),
-        gx(), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다."),
+        gx(), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         info([("3월호 주제", "유연성, 타고나는 것이 아니라 만들어집니다", "유연성의 의미와 트레이너 처방 스트레칭을 소개해 드립니다."),
               ("3월 챌린지", "TOUCH THE FLOOR!", "유연성 향상 챌린지입니다.")])]))
 

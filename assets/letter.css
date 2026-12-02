@@ -533,3 +533,10 @@ html.gated body>*:not(.gate){display:none!important}
   .tabbar #tabHome{color:var(--ink)}
 }
 @media (max-width:640px){.cover-txt .lbl{font-size:9px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cover img{min-height:300px}}
+
+/* PT promotion price table: the same three columns on phone and desktop, no sideways scrolling */
+.pt-tbl{overflow:visible}
+.pt-tbl table{min-width:0;table-layout:fixed}
+.pt-tbl th,.pt-tbl td{padding:14px 8px;text-align:center;vertical-align:middle}
+.pt-tbl td.t{font-size:15px}
+.pt-tbl td:last-child{font-weight:400}
