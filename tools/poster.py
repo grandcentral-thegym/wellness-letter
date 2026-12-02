@@ -134,7 +134,7 @@ def january():
   <div class="moves">{figs}</div>
 </section>
 <footer>
-  <span><b>GX</b> 화 서킷 트레이닝 · 목 폼롤러 스트레칭 12:10 – 12:30 GX룸 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (정리 시간 10–11시, 15–16시)</span>
+  <span><b>GX</b> 화 서킷 트레이닝 · 목 폼롤러 스트레칭 12:10 – 12:30 GX룸 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
   <span><b>다음 호</b> 2월 · 과일은 건강식품일까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
 </footer>
 </div></body></html>"""

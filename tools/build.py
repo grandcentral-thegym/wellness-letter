@@ -58,7 +58,7 @@ def head(title, depth, guard=""):
 
 
 FOOT = f"""
-<footer class="foot"><div class="wrap">{SVG['lock']}<span>Members Only · {HOURS} · 문의 The Gym 데스크</span><span>Operated by Haevichi Hotels &amp; Resorts</span></div></footer>
+<footer class="foot"><div class="wrap">{SVG['lock']}<span>Members Only · {HOURS} · 문의 The Gym 데스크 02-6411-6154</span><span>Operated by Haevichi Hotels &amp; Resorts</span></div></footer>
 """
 
 
@@ -213,13 +213,33 @@ def nextissue(next_rows, tz=None):
     return sheet("next", "Next Issue", "다음 달 예고", "다음 달 예고", "", dl(next_rows))
 
 
+DESK_TEL = "02-6411-6154"
+
+
 def guide():
-    """Visitor information: where The Gym is and when it is open."""
+    """Visitor information: slow-moving official photos, opening hours as a fine timeline, location and desk number."""
+    pos = lambda t: round((t - 6.5) / 15.5 * 100, 2)  # position of an hour on the 06:30–22:00 line, in percent
+    slides = [("gym-floor.jpg", "매트와 웨이트 기구가 놓인 The Gym 전경"), ("gym-run.jpg", "창가에 러닝머신이 줄지어 선 The Gym"), ("gym-shower.jpg", "The Gym 샤워실")]
+    imgs = "".join(f'<img src="../assets/img/{f}" alt="{alt}" width="1042" height="587">' for f, alt in slides)
+    ticks = "".join(f'<span style="left:{pos(t)}%">{lab}</span>' for t, lab in ((6.5, "06:30"), (10, "10:00"), (11, "11:00"), (15, "15:00"), (16, "16:00"), (22, "22:00")))
+    breaks = "".join(f'<i style="left:{pos(a)}%;width:{round(pos(b) - pos(a), 2)}%"></i>' for a, b in ((10, 11), (15, 16)))
+    body = f"""    <div class="slides">{imgs}<span class="lbl">The Gym · Grand Central A동 4F</span></div>
+    <section class="hours">
+      <span class="lbl">Opening Hours</span>
+      <p class="hours-big">06:30<i>—</i>22:00</p>
+      <p class="hours-sub">평일 운영 · 주말 및 공휴일 휴관</p>
+      <div class="hours-line" role="img" aria-label="평일 06시 30분부터 22시까지 운영하며, 10시부터 11시, 15시부터 16시는 Break Time입니다">{breaks}</div>
+      <div class="hours-ticks" aria-hidden="true">{ticks}</div>
+      <div class="hours-break">
+        <span class="lbl">Break Time</span>
+        <p class="hb-time"><b>10:00 – 11:00</b><b>15:00 – 16:00</b></p>
+        <p class="hb-note">쾌적한 환경을 위한 정비 시간으로, Break Time에는 시설 이용이 제한됩니다. 회원님의 너그러운 양해를 부탁드립니다.</p>
+      </div>
+    </section>
+"""
     return sheet("info", "Information", "이용 안내", "The Gym<br>이용 안내", "",
-                 '    <div class="hero"><img src="../assets/img/gym-floor.jpg" alt="매트와 운동 기구가 놓인 The Gym 전경" width="1042" height="587" loading="lazy"></div>\n'
-                 + "    " + art.fig(art.hours_bar()) + "\n"
-                 + dl([("위치", "그랜드센트럴 A동 4층", "서울시 중구 세종대로 14"), ("운영 시간", HOURS, "주말·공휴일 휴관"),
-                       ("정리 시간", BREAK, "정리 시간에는 이용하실 수 없습니다."), ("문의", "The Gym 데스크", "")]))
+                 body + dl([("위치", "그랜드센트럴 A동 4층", "서울시 중구 세종대로 14"),
+                            ("문의", f'<a href="tel:{DESK_TEL}">{DESK_TEL}</a>', "The Gym 데스크")]))
 
 
 def results(prev, when):

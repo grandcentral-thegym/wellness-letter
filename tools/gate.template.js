@@ -26,8 +26,8 @@ function nowLine(){
   let open;
   if(day===0||day===6)open="The Gym은 월요일 06:30에 엽니다";
   else if(t<390)open="The Gym은 오늘 06:30에 엽니다";
-  else if(t>=600&&t<660)open="지금은 정리 시간입니다 · 11:00에 다시 엽니다";
-  else if(t>=900&&t<960)open="지금은 정리 시간입니다 · 16:00에 다시 엽니다";
+  else if(t>=600&&t<660)open="지금은 Break Time입니다 · 11:00부터 이용하실 수 있습니다";
+  else if(t>=900&&t<960)open="지금은 Break Time입니다 · 16:00부터 이용하실 수 있습니다";
   else if(t<1320)open="The Gym 운영 중 · 22:00까지";
   else open=day===5?"The Gym은 월요일 06:30에 엽니다":"The Gym은 내일 06:30에 엽니다";
   let ch="";const C=window.GC_CH;
@@ -77,7 +77,7 @@ addEventListener("DOMContentLoaded",()=>{
 <dt>이용 목적</dt><dd>회원 확인, 웰니스 챌린지 운영, 경품 당첨 안내</dd>
 <dt>보유 기간</dt><dd>2027년 12월 31일까지 보관 후 파기</dd>
 <dt>동의 거부</dt><dd>동의하지 않으실 수 있으며, 이 경우 레터 열람과 챌린지 참여가 제한됩니다.</dd>
-<dt>문의</dt><dd>The Gym 데스크</dd></dl></details>
+<dt>문의</dt><dd>The Gym 데스크 02-6411-6154</dd></dl></details>
 <button class="btn" type="submit">멤버 카드 받기</button><p class="msg err" aria-live="polite"></p>
 </form>`;
   const f=g.querySelector("form");
