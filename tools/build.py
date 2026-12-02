@@ -90,8 +90,9 @@ ICONS = {
     "calendar": '<rect x="4.5" y="5.5" width="15" height="14" rx="1.5"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14h2.5M13.5 14H15"/>',
     "dumbbell": '<path d="M4 9.5v5M7 7.5v9M17 7.5v9M20 9.5v5M7 12h10"/>',
     "next": '<circle cx="12" cy="12" r="8.5"/><path d="M10.5 8.5 14 12l-3.5 3.5"/>',
+    "pin": '<path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
 }
-TILE_ICON = {"letter": "heart", "routine": "timer", "challenge": "flag", "results": "trophy", "gx": "calendar", "pt": "dumbbell", "info": "next"}
+TILE_ICON = {"letter": "heart", "routine": "timer", "challenge": "flag", "results": "trophy", "gx": "calendar", "pt": "dumbbell", "next": "next", "info": "pin"}
 
 
 def sheet(key, lbl, title, h2, lede, body, wide=False):
@@ -199,22 +200,26 @@ def teaser(t):
 """
 
 
-def info(next_rows, tz=None):
+def nextissue(next_rows, tz=None):
+    """Next-issue page. With a teaser it is the whole page; otherwise a short preview list."""
     if tz:
-        # The teaser is the whole page: nothing above or below it.
         title = f'{tz["month"]}호 예고'
         return f"""
-<dialog class="sheet" id="dlg-info" aria-labelledby="dlg-info-t">
-  <div class="sheet-bar"><div><span class="lbl">Next Issue</span><strong id="dlg-info-t">{title}</strong></div><button type="button" class="close" data-close>닫기</button></div>
+<dialog class="sheet" id="dlg-next" aria-labelledby="dlg-next-t">
+  <div class="sheet-bar"><div><span class="lbl">Next Issue</span><strong id="dlg-next-t">{title}</strong></div><button type="button" class="close" data-close>닫기</button></div>
   <div class="sheet-body teaser-body"><div class="page">
 {teaser(tz)}  </div></div>
 </dialog>"""
-    return sheet("info", "Next Issue & Information", "다음 달 예고 · 이용 안내", "다음 달 예고와<br>이용 안내", "",
-                 '    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows)
-                 + '\n    <h3 class="sub-h">이용 안내</h3>\n'
-                 + '    <div class="hero"><img src="../assets/img/entrance.jpg" alt="그랜드센트럴 정문" width="500" height="352" loading="lazy"></div>\n'
+    return sheet("next", "Next Issue", "다음 달 예고", "다음 달 예고", "", dl(next_rows))
+
+
+def guide():
+    """Visitor information: where The Gym is and when it is open."""
+    return sheet("info", "Information", "이용 안내", "The Gym<br>이용 안내", "",
+                 '    <div class="hero"><img src="../assets/img/gym-floor.jpg" alt="매트와 운동 기구가 놓인 The Gym 전경" width="1042" height="587" loading="lazy"></div>\n'
                  + "    " + art.fig(art.hours_bar()) + "\n"
-                 + dl([("위치", "그랜드센트럴 A동 4층", "서울시 중구 세종대로 14"), ("운영 시간", HOURS, "주말·공휴일 휴관"), ("Break Time", BREAK, ""), ("문의", "The Gym 데스크", "")]))
+                 + dl([("위치", "그랜드센트럴 A동 4층", "서울시 중구 세종대로 14"), ("운영 시간", HOURS, "주말·공휴일 휴관"),
+                       ("정리 시간", BREAK, "정리 시간에는 이용하실 수 없습니다."), ("문의", "The Gym 데스크", "")]))
 
 
 def results(prev, when):
@@ -271,7 +276,8 @@ ISSUES.append(dict(
            ("challenge", "Wellness Challenge", "New Year<br>Running Challenge", "트레드밀 누적 50km"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
-           ("info", "Next Issue", "2월호 예고", "과일은 건강식품일까요?")],
+           ("next", "Next Issue", "2월호 예고", "과일은 건강식품일까요?"),
+           ("info", "Information", "이용 안내", "운영 시간 · 위치")],
     routine=dict(sec=30, figs=art.ROUTINE_JAN, steps=[
         ("제자리 걷기", ["팔을 자연스럽게 앞뒤로 흔들며 제자리에서 가볍게 걷습니다", "천천히 체온을 올리며 시작합니다"]),
         ("어깨 돌리기", ["양쪽 어깨를 위로 올렸다가 뒤로 천천히 돌립니다", "앞뒤 방향을 번갈아 어깨 긴장을 풀어 줍니다"]),
@@ -324,12 +330,12 @@ ISSUES.append(dict(
               + dl([("누적 거리 상위", "해비치 어메니티 (바디로션)", "누적 거리 1~3위, 3명"),
                     ("완주자 추첨", "그린라운지 아메리카노 쿠폰", "50km 완주자 중 5명 · The Gym 명함 쿠폰으로 발급해 드립니다.")])),
         gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
-        info([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
+        nextissue([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
               ("2월 챌린지", "체지방량 2kg 감량 챌린지", "인바디 측정으로 시작과 끝을 비교합니다.")],
              tz=dict(art="apple", en="February Issue · The Truth About Fruit", title="과일은<br>건강식품일까요?",
                      lead="많이 먹을수록 좋은 줄 알았던 과일,<br>정말 그럴까요?",
                      questions=["식후 디저트로<br>드시고 계신가요?", "하루 얼마나<br>드시는 게 좋을까요?", "언제 드셔야<br>가장 좋을까요?"],
-                     month="2월", date="2027. 02", challenge="2월 챌린지 · 체지방량 2kg 감량"))]))
+                     month="2월", date="2027. 02", challenge="2월 챌린지 · 체지방량 2kg 감량")), guide()]))
 
 # ---- 2027-02
 ISSUES.append(dict(
@@ -353,7 +359,8 @@ ISSUES.append(dict(
            ("results", "January Results", "러닝 챌린지<br>결과", "2월 5일 발표"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
-           ("info", "Next Issue", "3월호 예고", "유연성, 타고나는 걸까요?")],
+           ("next", "Next Issue", "3월호 예고", "유연성, 타고나는 걸까요?"),
+           ("info", "Information", "이용 안내", "운영 시간 · 위치")],
     sheets=lambda: [
         sheet("letter", "Wellness Insight · Smart Fruit", "이달의 건강 정보", "과일에 관한<br>오해와 진실",
               "문제는 과일이 아니라, 먹는 양입니다.",
@@ -400,12 +407,12 @@ ISSUES.append(dict(
               + '    <ul class="rules"><li>시작과 종료 측정은 동일한 조건(시간대, 공복 여부, 복장)으로 진행합니다.</li><li>The Gym 측정실(4층)의 인바디 결과지만 인정합니다.</li><li>무리한 식사 제한이나 단기간의 급격한 감량은 권장하지 않습니다. 건강 상태에 따라 목표를 조정해 참여해 주시기 바랍니다.</li></ul>'),
         results("New Year Running Challenge", "2월 5일"),
         gx(), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
-        info([("3월호 주제", "유연성, 타고나는 것이 아니라 만들어집니다", "유연성의 의미와 트레이너 처방 스트레칭을 소개해 드립니다."),
+        nextissue([("3월호 주제", "유연성, 타고나는 것이 아니라 만들어집니다", "유연성의 의미와 트레이너 처방 스트레칭을 소개해 드립니다."),
               ("3월 챌린지", "TOUCH THE FLOOR!", "유연성 향상 챌린지입니다.")],
              tz=dict(art="stretch", en="March Issue · Flexibility", title="유연성,<br>타고나는 걸까요?",
                      lead="겨우내 굳은 몸,<br>다시 부드러워질 수 있을까요?",
                      questions=["유연성은<br>타고나는 것일까요?", "스트레칭은<br>매일 해도 될까요?", "한 동작은 얼마나<br>유지해야 할까요?"],
-                     month="3월", date="2027. 03", challenge="3월 챌린지 · TOUCH THE FLOOR!"))]))
+                     month="3월", date="2027. 03", challenge="3월 챌린지 · TOUCH THE FLOOR!")), guide()]))
 
 # ---- 2027-03
 ISSUES.append(dict(
@@ -431,7 +438,8 @@ ISSUES.append(dict(
            ("results", "February Results", "Body Reset<br>챌린지 결과", "3월 5일 발표"),
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
            ("pt", "PT Promotion", "SPRING PT<br>REWARD", "1:1 맞춤 PT 프로그램"),
-           ("info", "Next Issue", "4월호 예고 ·<br>이용 안내", "항산화")],
+           ("next", "Next Issue", "4월호 예고", "항산화"),
+           ("info", "Information", "이용 안내", "운영 시간 · 위치")],
     sheets=lambda: [
         sheet("letter", "Wellness Insight · Flexibility", "이달의 건강 정보", "유연성, 왜<br>관리해야 할까요?",
               "자유롭게, 그리고 안전하게 움직이기 위한 기본입니다.",
@@ -484,8 +492,8 @@ ISSUES.append(dict(
               + '    <ul class="rules"><li>측정 전 가벼운 준비운동을 실시합니다.</li><li>무릎을 굽히거나 반동을 이용하지 않습니다.</li><li>통증이 발생하면 즉시 중단해 주세요.</li><li>개인별 신체 조건에 따라 유연성에는 차이가 있으므로 무리한 동작은 삼가 주시기 바랍니다.</li></ul>'),
         results("Body Reset Challenge", "3월 5일"),
         gx(), pt("2027 SPRING PT REWARD", "바른 자세와 가동성 향상을 위한 1:1 맞춤 PT 프로그램입니다."),
-        info([("4월호 주제", "항산화", "고단백 · 항산화 밥상을 소개해 드립니다."),
-              ("4월 챌린지", "한 끼 채소 우선 섭취", "샐러드 인증 사진으로 참여합니다.")])]))
+        nextissue([("4월호 주제", "항산화", "고단백 · 항산화 밥상을 소개해 드립니다."),
+              ("4월 챌린지", "한 끼 채소 우선 섭취", "샐러드 인증 사진으로 참여합니다.")]), guide()]))
 
 
 # --------------------------------------------------------------------------- pages
@@ -550,7 +558,7 @@ def issue_page(it):
 {prizes}
   </div>
 </main>
-""" + FOOT + TABBAR.replace("__INFO__", "안내" if it["id"] == "2027-03" else "예고") + "".join(it["sheets"]()) + f"""
+""" + FOOT + TABBAR.replace("__INFO__", "안내") + "".join(it["sheets"]()) + f"""
 
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 </body></html>

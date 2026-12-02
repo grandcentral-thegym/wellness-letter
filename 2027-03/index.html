@@ -48,7 +48,8 @@
     <button type="button" data-open="dlg-results"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2c0 2.4 1.2 3.8 3 4.2M16 6h2.8c0 2.4-1.2 3.8-3 4.2M12 13v3.5M8.5 19.5h7M10 16.5h4"/></svg></span><span class="no">04</span><span class="lbl">February Results</span><b>Body Reset <br>챌린지 결과</b><span class="d">3월 5일 발표</span></button>
     <button type="button" data-open="dlg-gx"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5.5" width="15" height="14" rx="1.5"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14h2.5M13.5 14H15"/></svg></span><span class="no">05</span><span class="lbl">GX Schedule</span><b>GX 프로그램 안내</b><span class="d">화 · 목 점심 20분</span></button>
     <button type="button" data-open="dlg-pt"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5M7 7.5v9M17 7.5v9M20 9.5v5M7 12h10"/></svg></span><span class="no">06</span><span class="lbl">PT Promotion</span><b>SPRING PT <br>REWARD</b><span class="d">1:1 맞춤 PT 프로그램</span></button>
-    <button type="button" data-open="dlg-info"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 8.5 14 12l-3.5 3.5"/></svg></span><span class="no">07</span><span class="lbl">Next Issue</span><b>4월호 예고 · <br>이용 안내</b><span class="d">항산화</span></button>
+    <button type="button" data-open="dlg-next"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 8.5 14 12l-3.5 3.5"/></svg></span><span class="no">07</span><span class="lbl">Next Issue</span><b>4월호 예고</b><span class="d">항산화</span></button>
+    <button type="button" data-open="dlg-info"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span><span class="no">08</span><span class="lbl">Information</span><b>이용 안내</b><span class="d">운영 시간 · 위치</span></button>
   </nav>
 
   <div class="sec-head"><span class="lbl">Rewards</span><span class="hint">이달의 경품</span></div>
@@ -176,22 +177,26 @@
     <p class="small">프로모션의 기간과 혜택, 대상은 확정되는 대로 안내해 드립니다. 문의는 The Gym 데스크로 부탁드립니다.</p>
   </div></div>
 </dialog>
-<dialog class="sheet" id="dlg-info" aria-labelledby="dlg-info-t">
-  <div class="sheet-bar"><div><span class="lbl">Next Issue & Information</span><strong id="dlg-info-t">다음 달 예고 · 이용 안내</strong></div><button type="button" class="close" data-close>닫기</button></div>
+<dialog class="sheet" id="dlg-next" aria-labelledby="dlg-next-t">
+  <div class="sheet-bar"><div><span class="lbl">Next Issue</span><strong id="dlg-next-t">다음 달 예고</strong></div><button type="button" class="close" data-close>닫기</button></div>
   <div class="sheet-body"><div class="page">
-    <header class="pg-head"><span class="lbl">Next Issue & Information</span><h2>다음 달 예고와<br>이용 안내</h2></header>
-    <h3 class="sub-h">다음 달 예고</h3>
+    <header class="pg-head"><span class="lbl">Next Issue</span><h2>다음 달 예고</h2></header>
     <dl class="dl">
       <div><dt>4월호 주제</dt><dd><b>항산화</b><span>고단백 · 항산화 밥상을 소개해 드립니다.</span></dd></div>
       <div><dt>4월 챌린지</dt><dd><b>한 끼 채소 우선 섭취</b><span>샐러드 인증 사진으로 참여합니다.</span></dd></div>
     </dl>
-    <h3 class="sub-h">이용 안내</h3>
-    <div class="hero"><img src="../assets/img/entrance.jpg" alt="그랜드센트럴 정문" width="500" height="352" loading="lazy"></div>
+  </div></div>
+</dialog>
+<dialog class="sheet" id="dlg-info" aria-labelledby="dlg-info-t">
+  <div class="sheet-bar"><div><span class="lbl">Information</span><strong id="dlg-info-t">이용 안내</strong></div><button type="button" class="close" data-close>닫기</button></div>
+  <div class="sheet-body"><div class="page">
+    <header class="pg-head"><span class="lbl">Information</span><h2>The Gym<br>이용 안내</h2></header>
+    <div class="hero"><img src="../assets/img/gym-floor.jpg" alt="매트와 운동 기구가 놓인 The Gym 전경" width="1042" height="587" loading="lazy"></div>
     <figure class="art"><svg class="art-svg" viewBox="0 0 300 84" role="img" aria-label="평일 운영 시간과 정리 시간" fill="none" stroke="#16181A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 40 L280 40" stroke="#F2F0EC" stroke-width="14"/><path d="M27.6 40 L264.7 40" stroke="#16181A" stroke-width="14"/><path d="M81.2 40 L96.5 40" stroke="#FFFFFF" stroke-width="14"/><path d="M81.2 40 L96.5 40" stroke="#A07E4F" stroke-width="14" stroke-dasharray="2 4"/><path d="M157.6 40 L172.9 40" stroke="#FFFFFF" stroke-width="14"/><path d="M157.6 40 L172.9 40" stroke="#A07E4F" stroke-width="14" stroke-dasharray="2 4"/><path d="M27.6 52 L27.6 57" stroke="#A3A09A" stroke-width="1.2"/><text x="27.6" y="69" font-size="9" fill="#A3A09A" stroke="none" text-anchor="middle" font-weight="400" font-family="Noto Sans KR, sans-serif">06:30</text><path d="M81.2 52 L81.2 57" stroke="#A3A09A" stroke-width="1.2"/><text x="81.2" y="69" font-size="9" fill="#A3A09A" stroke="none" text-anchor="middle" font-weight="400" font-family="Noto Sans KR, sans-serif">10</text><path d="M96.5 52 L96.5 57" stroke="#A3A09A" stroke-width="1.2"/><text x="96.5" y="69" font-size="9" fill="#A3A09A" stroke="none" text-anchor="middle" font-weight="400" font-family="Noto Sans KR, sans-serif">11</text><path d="M157.6 52 L157.6 57" stroke="#A3A09A" stroke-width="1.2"/><text x="157.6" y="69" font-size="9" fill="#A3A09A" stroke="none" text-anchor="middle" font-weight="400" font-family="Noto Sans KR, sans-serif">15</text><path d="M172.9 52 L172.9 57" stroke="#A3A09A" stroke-width="1.2"/><text x="172.9" y="69" font-size="9" fill="#A3A09A" stroke="none" text-anchor="middle" font-weight="400" font-family="Noto Sans KR, sans-serif">16</text><path d="M264.7 52 L264.7 57" stroke="#A3A09A" stroke-width="1.2"/><text x="264.7" y="69" font-size="9" fill="#A3A09A" stroke="none" text-anchor="middle" font-weight="400" font-family="Noto Sans KR, sans-serif">22:00</text><text x="150" y="22" font-size="9.5" fill="#16181A" stroke="none" text-anchor="middle" font-weight="500" font-family="Noto Sans KR, sans-serif">운영 06:30 – 22:00 · 정리 시간 10–11시, 15–16시</text></svg><figcaption><i>Fig. 06</i></figcaption></figure>
     <dl class="dl">
       <div><dt>위치</dt><dd><b>그랜드센트럴 A동 4층</b><span>서울시 중구 세종대로 14</span></dd></div>
       <div><dt>운영 시간</dt><dd><b>평일 06:30 – 22:00</b><span>주말·공휴일 휴관</span></dd></div>
-      <div><dt>Break Time</dt><dd><b>10:00 – 11:00 / 15:00 – 16:00</b></dd></div>
+      <div><dt>정리 시간</dt><dd><b>10:00 – 11:00 / 15:00 – 16:00</b><span>정리 시간에는 이용하실 수 없습니다.</span></dd></div>
       <div><dt>문의</dt><dd><b>The Gym 데스크</b></dd></div>
     </dl>
   </div></div>
