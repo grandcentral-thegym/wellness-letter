@@ -1,0 +1,42 @@
+/* Entry screen: paper page, a small framed gallery of sharp photos, the greeting, then the member form.
+   Loaded after letter.css; every rule is scoped to .gate2 so it replaces the earlier full-screen photo layout. */
+.gate.gate2{display:block;background:var(--paper);padding:0;grid-template-rows:none}
+.gate2 .g2-wrap{max-width:460px;margin:0 auto;padding:30px 24px calc(34px + env(safe-area-inset-bottom,0px));display:grid;gap:26px}
+.gate2 .g2-side{display:grid;gap:22px;min-width:0}
+.gate2 .g2-head{display:grid;justify-items:center;gap:7px;text-align:center}
+.gate2 .g2-gc{font-family:var(--f-geo);font-size:10px;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--muted)}
+.gate2 .g2-head b{font-family:var(--f-geo);font-weight:400;font-size:27px;letter-spacing:.36em;padding-left:.36em;line-height:1.15}
+.gate2 .g2-head b::after{content:"";display:block;width:28px;height:1px;background:#A07E4F;margin:12px auto 5px}
+
+/* gallery: a tall picture and two wide ones, hairline gaps, each drifting very slowly; the wide ones change in turn */
+.gate2 .g2-gal{display:grid;grid-template-columns:1.06fr 1fr;grid-template-rows:1fr 1fr;gap:5px;aspect-ratio:1.36/1}
+.gate2 .g2-gal figure{margin:0;padding:0;border:0;position:relative;overflow:hidden;background:var(--tint);min-height:0}
+.gate2 .g2-gal .a{grid-row:1 / span 2}
+.gate2 .g2-gal img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;animation:g2drift 22s ease-in-out infinite alternate}
+.gate2 .g2-gal .a img{object-position:50% 38%}
+.gate2 .g2-gal .b img:nth-child(2),.gate2 .g2-gal .c img:nth-child(2){opacity:0;animation:g2drift 22s ease-in-out infinite alternate,g2swap 18s ease-in-out infinite}
+.gate2 .g2-gal .c img:nth-child(2){animation-delay:0s,9s}
+.gate2 .g2-gal figure::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(22,24,26,.08);pointer-events:none}
+@keyframes g2drift{from{transform:scale(1.01)}to{transform:scale(1.08)}}
+@keyframes g2swap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+
+/* greeting, now in ink on paper */
+.gate2 .gate-top{position:static;align-self:auto;padding:0;margin:0;max-width:none;width:auto;background:none;color:var(--ink);text-shadow:none;display:grid;gap:5px;justify-items:center;text-align:center;animation:gfade 1s .2s both}
+.gate2 .gate-top>*{max-width:none;margin-left:0;margin-right:0}
+.gate2 .gt-hello{margin:0 0 4px;font-family:var(--f-serif);font-weight:300;font-size:22px;line-height:1.5;color:var(--ink)}
+.gate2 .gt-line{margin:0;font-size:13px;color:var(--muted)}
+
+/* the form */
+.gate2 .gate-card{max-width:none;margin:0;padding:26px 0 0;background:none;border-top:1px solid var(--ink);animation:gfade 1s .35s both}
+.gate2 .gate-card>.mh-name,.gate2 .gate-card>.lbl:first-of-type{display:none}
+.gate2 .gate-card h1{margin:0;font-size:20px}
+
+@media (min-width:900px){
+  .gate.gate2{display:grid;align-items:center}
+  .gate2 .g2-wrap{max-width:1000px;width:100%;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:center;padding:48px 40px}
+  .gate2 .g2-side{gap:30px}
+  .gate2 .g2-head b{font-size:34px}
+  .gate2 .gt-hello{font-size:26px}
+  .gate2 .gate-card{border-top:0;border-left:1px solid var(--rule);padding:8px 0 8px 56px}
+}
+@media (prefers-reduced-motion:reduce){.gate2 .g2-gal img{animation:none}.gate2 .gate-top,.gate2 .gate-card{animation:none}}

@@ -3,7 +3,7 @@
    then tenant · name · mobile number · privacy consent, then a member card is issued.
    The details are kept on the device and sent to the "회원" tab of the Google Sheet (apps_script/Code.gs). */
 window.TENANTS=[__LIST__];
-(()=>{const T=window.TENANTS,MK="gc-member",API="__URL__",IMG=new URL("img/tower.jpg",document.currentScript.src).href;
+(()=>{const T=window.TENANTS,MK="gc-member",API="__URL__",IMG=f=>new URL("img/"+f,SRC).href,SRC=document.currentScript.src;
 if(!T.length)return;
 let m=null;try{m=JSON.parse(localStorage.getItem(MK)||"null")}catch(e){}
 const save=()=>{try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
@@ -61,9 +61,17 @@ if(m&&T.includes(m.tenant)&&m.name&&m.phone&&m.agreedAt){
 m=null;
 document.documentElement.classList.add("gated");
 addEventListener("DOMContentLoaded",()=>{
-  const L=nowLine(),g=document.createElement("div");g.className="gate";
-  g.innerHTML=`<div class="gate-bg"><img src="${IMG}" alt="해 질 녘 창마다 불이 켜진 그랜드센트럴 타워"></div>
-<div class="gate-top"><span class="lbl">Grand Central · The Gym</span><p class="gt-hello">${L.hello}</p><p class="gt-line">${L.open}</p>${L.ch?`<p class="gt-line">${esc(L.ch)}</p>`:""}</div>
+  /* a small framed gallery instead of one stretched photo: every picture is shown below its own size, so it stays sharp */
+  const L=nowLine(),g=document.createElement("div");g.className="gate gate2";
+  g.innerHTML=`<div class="g2-wrap"><div class="g2-side">
+<header class="g2-head"><span class="g2-gc">Grand Central</span><b>THE GYM</b><span class="lbl">Monthly Wellness Letter</span></header>
+<div class="g2-gal" aria-label="그랜드센트럴과 The Gym 사진">
+  <figure class="a"><img src="${IMG("tower.jpg")}" alt="해 질 녘 창마다 불이 켜진 그랜드센트럴 타워"></figure>
+  <figure class="b"><img src="${IMG("gym-run.jpg")}" alt="창가에 러닝머신이 줄지어 선 The Gym"><img src="${IMG("lounge.jpg")}" alt="창가에 의자가 놓인 그린라운지"></figure>
+  <figure class="c"><img src="${IMG("gym-floor.jpg")}" alt="매트와 운동 기구가 놓인 The Gym 전경"><img src="${IMG("entrance.jpg")}" alt="그랜드센트럴 정문"></figure>
+</div>
+<div class="gate-top"><p class="gt-hello">${L.hello}</p><p class="gt-line">${L.open}</p>${L.ch?`<p class="gt-line">${esc(L.ch)}</p>`:""}</div>
+</div>
 <form class="gate-card" novalidate>
 <p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>
 <h1>회원 정보를 입력해 주세요</h1><p class="small">그랜드센트럴 입주사 회원을 위한 레터입니다. 처음 한 번만 입력하시면 됩니다.</p>
@@ -79,7 +87,7 @@ addEventListener("DOMContentLoaded",()=>{
 <dt>동의 거부</dt><dd>동의하지 않으실 수 있으며, 이 경우 레터 열람과 챌린지 참여가 제한됩니다.</dd>
 <dt>문의</dt><dd>The Gym 데스크 02-6411-6154</dd></dl></details>
 <button class="btn" type="submit">멤버 카드 받기</button><p class="msg err" aria-live="polite"></p>
-</form>`;
+</form></div>`;
   const f=g.querySelector("form");
   T.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;f.t.appendChild(o)});
   document.body.appendChild(g);

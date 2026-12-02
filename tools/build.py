@@ -51,6 +51,7 @@ def head(title, depth, guard=""):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="{up}assets/letter.css">
 <link rel="stylesheet" href="{up}assets/pager.css">
+<link rel="stylesheet" href="{up}assets/gate.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
