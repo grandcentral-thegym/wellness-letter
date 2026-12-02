@@ -36,7 +36,8 @@ addEventListener("hashchange",fromHash);setTimeout(fromHash,0);
 /* ---------- routine timer (only on issues that define window.ROUTINE) ---------- */
 (()=>{const R=window.ROUTINE;if(!R||!$("#rxSteps"))return;
  const STEPS=R.steps,SEC=R.sec||30,TOTAL=SEC*STEPS.length;
- $("#rxSteps").innerHTML=STEPS.map(x=>`<li><span class="m">${SEC}<small>sec</small></span><div><b>${x.t}</b><ul>${x.mv.map(m=>`<li>${m}</li>`).join("")}</ul></div></li>`).join("");
+ /* each move is listed with its drawing when the issue provides one */
+ $("#rxSteps").innerHTML=STEPS.map(x=>`<li class="${x.fig?"has-fig":""}"><span class="m">${x.fig?`<span class="rx-fig">${x.fig}</span>`:""}${SEC}<small>sec</small></span><div><b>${x.t}</b><ul>${x.mv.map(m=>`<li>${m}</li>`).join("")}</ul></div></li>`).join("");
  $("#rxSeg").innerHTML=STEPS.map(()=>`<i style="flex:1"><b></b></i>`).join("");
  let left=TOTAL,run=false,tick=null,last=0,ac=null,wl=null;
  const stepAt=()=>Math.min(STEPS.length,Math.floor((TOTAL-left)/SEC));
@@ -45,7 +46,9 @@ addEventListener("hashchange",fromHash);setTimeout(fromHash,0);
    $("#rxStep").textContent=left<=0?"Complete · 오늘의 루틴을 마쳤습니다":(run||left<TOTAL)?`Step ${si+1} of ${STEPS.length}`:"Ready";
    [...$("#rxSeg").children].forEach((seg,i)=>{seg.firstChild.style.width=Math.max(0,Math.min(1,(TOTAL-left-i*SEC)/SEC))*100+"%"});
    [...$("#rxSteps").children].forEach((li,i)=>{li.classList.toggle("on",(run||left<TOTAL)&&i===si&&left>0);li.classList.toggle("done",i<si)});
-   $("#rxGo").textContent=left<=0?"다시 하기":run?"일시정지":left<TOTAL?"이어서":"타이머 시작"}
+   $("#rxGo").textContent=left<=0?"다시 하기":run?"일시정지":left<TOTAL?"이어서":"타이머 시작";
+   /* the drawing of the current move, large, above the clock */
+   const f=$("#rxFig");if(f){const cur=Math.min(si,STEPS.length-1);if(f.dataset.i!==String(cur)){f.dataset.i=cur;f.innerHTML=STEPS[cur].fig||""}}}
  /* step-change cue: short beep + vibration, so the screen need not be watched while moving */
  function cue(end){
    try{navigator.vibrate&&navigator.vibrate(end?[200,100,200]:200)}catch(e){}

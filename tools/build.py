@@ -5,7 +5,12 @@ Run from the repository root:   python3 tools/build.py
 Writes index.html and one folder per issue (2027-01/index.html …).
 Each month's wording lives in the ISSUES list below; edit it there and re-run.
 """
+import json
 import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import art  # line illustrations (tools/art.py)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = pathlib.Path(__file__).resolve().parent
@@ -117,9 +122,12 @@ def plan(rows):
 
 
 def parts(rows):
+    """rows: (heading, [paragraphs]) or (heading, [paragraphs], illustration_html)."""
     out = []
-    for i, (h, ps) in enumerate(rows, 1):
-        out.append(f'    <section class="part"><span class="no">{i:02d}</span><h3>{h}</h3>{"".join(f"<p>{p}</p>" for p in ps)}</section>')
+    for i, row in enumerate(rows, 1):
+        h, ps = row[0], row[1]
+        figure = row[2] if len(row) > 2 else ""
+        out.append(f'    <section class="part"><span class="no">{i:02d}</span><h3>{h}</h3>{"".join(f"<p>{p}</p>" for p in ps)}{figure}</section>')
     return "\n".join(out)
 
 
@@ -131,7 +139,8 @@ def cert():
 def gx():
     return sheet("gx", "GX Schedule", "GX 프로그램 안내", "GX 프로그램<br>안내",
                  "점심시간 20분, 별도 예약 없이 참여하실 수 있는 프로그램입니다.",
-                 dl([("화요일", "서킷 트레이닝", "12:10 – 12:30 · GX룸"), ("목요일", "폼롤러 스트레칭", "12:10 – 12:30 · GX룸")])
+                 "    " + art.fig(art.gx_week()) + "\n"
+                 + dl([("화요일", "서킷 트레이닝", "12:10 – 12:30 · GX룸"), ("목요일", "폼롤러 스트레칭", "12:10 – 12:30 · GX룸")])
                  + '\n    <p class="small">선착순으로 참여하실 수 있으며, 세부 운영 방식은 The Gym 데스크 기준에 따릅니다.</p>')
 
 
@@ -141,7 +150,8 @@ def pt(name, desc, winter=False):
         return sheet("pt", "PT Promotion", "PT 프로모션", name.replace(" PT ", "<br>PT "), desc,
                      '    <p class="small">프로모션의 기간과 혜택, 대상은 확정되는 대로 안내해 드립니다. 문의는 The Gym 데스크로 부탁드립니다.</p>')
     return sheet("pt", "The Gym · Personal Training", "Winter PT Reward", "Winter PT Reward<br>Promotion", "Move More, Reward More. " + desc,
-                 dl([("대상", "입주사 전 직원", ""), ("접수", "4층 The Gym", "선착순으로 모집합니다."), ("혜택", "운동복 제공 · 회원권 증정 · 추가 세션", "")])
+                 "    " + art.fig(art.pt_benefits()) + "\n"
+                 + dl([("대상", "입주사 전 직원", ""), ("접수", "4층 The Gym", "선착순으로 모집합니다."), ("혜택", "운동복 제공 · 회원권 증정 · 추가 세션", "")])
                  + """
     <h3 class="sub-h">프로그램과 가격</h3>
     <div class="tbl pt-tbl"><table>
@@ -169,12 +179,14 @@ def info(next_rows):
                  '    <h3 class="sub-h">다음 달 예고</h3>\n' + dl(next_rows)
                  + '\n    <h3 class="sub-h">이용 안내</h3>\n'
                  + '    <div class="hero"><img src="../assets/img/entrance.jpg" alt="그랜드센트럴 정문" width="500" height="352" loading="lazy"></div>\n'
+                 + "    " + art.fig(art.hours_bar()) + "\n"
                  + dl([("위치", "그랜드센트럴 A동 4층", "서울시 중구 세종대로 14"), ("운영 시간", HOURS, "주말·공휴일 휴관"), ("Break Time", BREAK, ""), ("문의", "The Gym 데스크", "")]))
 
 
 def results(prev, when):
     return sheet("results", "Challenge Results", "지난달 챌린지 결과", f"{prev}<br>결과 발표", "",
-                 dl([("발표일", when, "웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다."),
+                 "    " + art.fig(art.podium()) + "\n"
+                 + dl([("발표일", when, "웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다."),
                      ("경품 수령", "The Gym 데스크", "수상하신 분께는 개별로 연락드립니다.")])
                  + '\n    <p class="small">결과는 발표일에 이 페이지에 올라옵니다.</p>')
 
@@ -182,6 +194,7 @@ def results(prev, when):
 TIMER = """    <div class="rx">
       <div class="rx-timer">
         <span class="lbl" id="rxStep" aria-live="polite">Ready</span>
+        <div class="rx-figbig" id="rxFig" aria-hidden="true"></div>
         <span class="rx-clock" id="rxClock">00:00</span>
         <div class="rx-seg" id="rxSeg"></div>
         <div class="rx-btns">
@@ -225,7 +238,7 @@ ISSUES.append(dict(
            ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
            ("info", "Next Issue", "2월호 예고 ·<br>이용 안내", "과일은 건강식품일까요?")],
-    routine=dict(sec=30, steps=[
+    routine=dict(sec=30, figs=art.ROUTINE_JAN, steps=[
         ("제자리 걷기", ["팔을 자연스럽게 앞뒤로 흔들며 제자리에서 가볍게 걷습니다", "천천히 체온을 올리며 시작합니다"]),
         ("어깨 돌리기", ["양쪽 어깨를 위로 올렸다가 뒤로 천천히 돌립니다", "앞뒤 방향을 번갈아 어깨 긴장을 풀어 줍니다"]),
         ("가슴 열기", ["양팔을 옆으로 활짝 벌렸다가 가슴 앞으로 모읍니다", "굽은 어깨와 가슴 주변을 부드럽게 이완합니다"]),
@@ -242,14 +255,17 @@ ISSUES.append(dict(
               parts([
                   ("추운 겨울, 심장은 더 많은 일을 합니다", [
                       "기온이 낮아지면 우리 몸은 체온 유지를 위해 혈관을 수축시키며, 이 과정에서 <strong>혈압이 상승하고 심장의 부담이 커집니다.</strong>",
-                      "고혈압, 당뇨병, 이상지질혈증 등 위험 요인을 가지고 계신 분이라면 겨울철 심혈관 관리에 각별히 유의하시기 바랍니다."]),
+                      "고혈압, 당뇨병, 이상지질혈증 등 위험 요인을 가지고 계신 분이라면 겨울철 심혈관 관리에 각별히 유의하시기 바랍니다."],
+                   art.fig(art.vessel())),
                   ("오래 앉아 있는 습관, 심혈관 건강의 적신호", [
                       "장시간 앉아 있는 생활과 신체활동 부족은 혈액순환과 대사 건강에 부정적인 영향을 줍니다.",
-                      "사무 환경에서 오래 근무하시는 분이라면 별도의 운동 시간뿐 아니라, <strong>업무 중 틈틈이 몸을 움직이는 습관</strong>이 중요합니다."]),
+                      "사무 환경에서 오래 근무하시는 분이라면 별도의 운동 시간뿐 아니라, <strong>업무 중 틈틈이 몸을 움직이는 습관</strong>이 중요합니다."],
+                   art.fig(art.sit_to_move())),
                   ("일주일 150분, 심장을 위한 유산소 운동", [
                       "걷기, 실내 자전거, 수영 등 유산소 운동은 심폐 체력을 높이고 혈압과 혈당 관리에 도움을 줍니다.",
-                      "세계보건기구(WHO)는 성인에게 <strong>주당 150~300분의 중강도 유산소 신체활동</strong>을 권장합니다. 본인의 체력에 맞추어 강도와 시간을 점진적으로 늘려 가시기를 권해 드립니다."])])
-              + '\n    <h3 class="sub-h">Daily Tip · 일상 속 실천 3가지</h3>\n'
+                      "세계보건기구(WHO)는 성인에게 <strong>주당 150~300분의 중강도 유산소 신체활동</strong>을 권장합니다. 본인의 체력에 맞추어 강도와 시간을 점진적으로 늘려 가시기를 권해 드립니다."],
+                   art.fig(art.week_150()))])
+              + '\n    <h3 class="sub-h">Daily Tip · 일상 속 실천 3가지</h3>\n    ' + art.fig(art.tips3()) + '\n'
               + dl([("점심 후 10분 걷기", "식사 후 가볍게 10분", "짧은 시간이라도 하루 활동량을 늘리는 데 효과적입니다."),
                     ("계단 이용하기", "엘리베이터 대신 계단", "무리하지 않는 속도로 생활 속 유산소 활동을 더할 수 있습니다."),
                     ("주 3회 유산소 운동", "트레드밀 · 실내 자전거", "The Gym에서 꾸준히 심폐 체력을 관리해 보세요. 가벼운 강도에서 시작해 점진적으로 늘려 갑니다.")])
@@ -260,13 +276,15 @@ ISSUES.append(dict(
               + '\n    <p class="notice">가슴 통증, 어지럼증, 심한 숨 가쁨이 느껴지실 경우 즉시 중단하시고, 심혈관 관련 질환이 있으신 분은 전문의와 상담 후 참여해 주시기 바랍니다.</p>', wide=True),
         sheet("challenge", "Wellness Challenge", "New Year Running Challenge", "2027 New Year<br>Running Challenge",
               "한 달간 트레드밀 누적 50km, 새해 첫 목표를 함께 완주합니다.",
-              '    <div class="goal"><span class="n">50<small>KM</small></span><p>1월 25일까지 트레드밀 누적 거리 50km를 채우면 완주입니다. 걷기도 포함됩니다.</p></div>\n'
+              '    <div class="goal"><span class="n">50<small>KM</small></span><p>1월 25일까지 트레드밀 누적 거리 50km를 채우면 완주입니다. 걷기도 포함됩니다.</p></div>\n    '
+              + art.fig(art.track(50, "km", [10, 20, 30, 40, 50])) + "\n"
               + OVERVIEW("2027 New Year Running Challenge", "2027년 1월 (기록 마감 1월 25일)", "한 달간 트레드밀 누적 러닝(걷기 포함) 거리 50km 달성", "트레드밀 종료 화면(날짜 · 거리 표시) 사진을 레터에 올려 누적 기록 관리")
               + '\n    <h3 class="sub-h">진행 일정</h3>\n'
               + plan([("참가 신청 · 1월 1일부터", ["The Gym 데스크에서 성함과 소속 입주사를 기재하고 신청합니다", "등록을 마친 회원은 레터에서 챌린지에 참여합니다"]),
                       ("기록 인증 · 1월 1일~25일", ["운동을 마친 뒤 트레드밀 화면의 날짜와 누적 거리가 보이도록 촬영합니다", "아래 인증하기에서 사진과 거리를 올립니다"]),
                       ("달성 확인 · 1월 26일~말일", ["인증 기록을 기준으로 개인별 누적 거리를 집계합니다", "50km 이상 달성 시 완주로 인정합니다"]),
                       ("결과 발표 · 2월 5일", ["2월호 웰니스 레터와 The Gym 데스크 공지를 통해 수상자를 안내해 드립니다"])])
+              + '\n    <h3 class="sub-h">인증 사진 예시</h3>\n    ' + art.fig(art.treadmill_screen())
               + "\n" + cert()
               + '\n    <h3 class="sub-h">시상</h3>\n'
               + dl([("누적 거리 상위", "해비치 어메니티 (바디로션)", "누적 거리 1~3위, 3명"),
@@ -304,7 +322,8 @@ ISSUES.append(dict(
               parts([
                   ("우리는 왜 과일을 좋아할까요?", [
                       "인류는 오랜 기간 먹을거리가 부족한 환경에서 살아왔기 때문에, 빠르게 에너지를 얻을 수 있는 단맛을 선호하도록 적응해 왔습니다.",
-                      "과일은 수분이 많아 쉽게 섭취할 수 있고, 당류가 빠른 에너지원이 되어 남는 에너지는 체지방으로 저장됩니다. 생존에는 유리했던 이 특성이, 먹을 것이 풍부한 오늘날에는 <strong>과잉 섭취로 이어지기 쉽습니다.</strong>"]),
+                      "과일은 수분이 많아 쉽게 섭취할 수 있고, 당류가 빠른 에너지원이 되어 남는 에너지는 체지방으로 저장됩니다. 생존에는 유리했던 이 특성이, 먹을 것이 풍부한 오늘날에는 <strong>과잉 섭취로 이어지기 쉽습니다.</strong>"],
+                   art.fig(art.fruit_equation())),
                   ("과일에 관한 불편한 진실", [
                       "과일 자체가 나쁜 것은 아닙니다. 문제는 과일을 <strong>“언제든, 얼마든지 먹어도 되는 건강식품”</strong>으로 생각하는 데 있습니다.",
                       "과일의 주요 영양소는 당류이며, 현대인의 당류 섭취는 이미 충분한 경우가 많습니다. 과일을 건강식품이 아닌 “하나의 식품”으로 바라보는 것이 건강한 섭취의 출발점입니다."])])
@@ -316,9 +335,9 @@ ISSUES.append(dict(
         sheet("routine", "Trainer&#8217;s Prescription", "과일 섭취 가이드", "과일, 어떻게 먹느냐가<br>중요합니다",
               "비타민, 미네랄, 식이섬유는 살리고 당과 열량은 조절하는 섭취 가이드입니다.",
               '    <h3 class="sub-h">Guide 1 · 섭취 원칙</h3>\n'
-              + plan([("식후 디저트는 피하기", ["식사 직후 추가로 먹는 과일은 총 섭취량을 늘립니다", "과일을 드실 때는 밥, 빵, 면, 떡 등 다른 탄수화물을 그만큼 줄여 주세요"]),
-                      ("양은 하루 2회 이내", ["1회 약 100g을 기준으로 하루 2회 이내로 조절해 주세요", "사과 1/2개, 귤 1개 정도가 1회 분량입니다"]),
-                      ("운동 후에 드시기", ["운동 직후는 근육이 에너지를 보충하는 시간입니다", "과일 섭취에 가장 추천하는 타이밍입니다"])])
+              + parts([("식후 디저트는 피하기", ["식사 직후 추가로 먹는 과일은 총 섭취량을 늘립니다. 과일을 드실 때는 <strong>밥, 빵, 면, 떡 등 다른 탄수화물을 그만큼 줄여 주세요.</strong>"]),
+                       ("양은 하루 2회 이내", ["<strong>1회 약 100g</strong>을 기준으로 하루 2회 이내로 조절해 주세요. 사과 1/2개, 귤 1개 정도가 1회 분량입니다."], art.fig(art.portion())),
+                       ("운동 후에 드시기", ["운동 직후는 근육이 에너지를 보충하는 시간입니다. 과일 섭취에 가장 추천하는 타이밍입니다."], art.fig(art.after_workout()))])
               + '\n    <h3 class="sub-h">Guide 2 · 과일 시너지 조합</h3>\n'
               + dl([("바나나", "그릭 요거트", "탄수화물 + 단백질"),
                     ("블루베리", "오트밀", "식이섬유 + 항산화"),
@@ -327,7 +346,8 @@ ISSUES.append(dict(
               + '\n    <p class="notice">당뇨 등 혈당 관리가 필요하신 분은 담당 의료진의 지침을 우선하여 주시기 바랍니다.</p>'),
         sheet("challenge", "Wellness Challenge", "Body Reset Challenge", "Body Reset<br>Challenge",
               "균형 잡힌 식단과 꾸준한 운동으로 건강하게 체지방량 2kg을 감량합니다.",
-              '    <div class="goal"><span class="n">−2<small>KG</small></span><p>2월 한 달간 체지방량을 2kg 이상 감량하면 달성입니다.</p></div>\n'
+              '    <div class="goal"><span class="n">−2<small>KG</small></span><p>2월 한 달간 체지방량을 2kg 이상 감량하면 달성입니다.</p></div>\n    '
+              + art.fig(art.inbody()) + "\n"
               + OVERVIEW("체지방량 2kg 감량 챌린지", "2027년 2월", "한 달간 체지방량 2kg 감량", "The Gym 측정실(4층) 인바디 측정 결과지로 시작과 종료 기록 비교")
               + '\n    <h3 class="sub-h">진행 일정</h3>\n'
               + plan([("참가 신청 · 2월 1일부터", ["The Gym 데스크에서 성함과 소속 입주사를 기재하고 신청합니다", "등록을 마친 회원은 레터에서 챌린지에 참여합니다"]),
@@ -376,7 +396,8 @@ ISSUES.append(dict(
               parts([
                   ("유연성이란?", [
                       "유연성(Flexibility)은 근육, 힘줄, 관절 주변 조직이 늘어나며 <strong>관절이 움직일 수 있는 범위</strong>를 의미합니다.",
-                      "유연성이 부족하면 일상생활이나 운동 중 움직임이 제한되고, 특정 자세를 유지하거나 다양한 동작을 수행하기 어려워집니다."])])
+                      "유연성이 부족하면 일상생활이나 운동 중 움직임이 제한되고, 특정 자세를 유지하거나 다양한 동작을 수행하기 어려워집니다."],
+                   art.fig(art.rom()))])
               + '\n    <h3 class="sub-h">유연성을 관리해야 하는 이유</h3>\n'
               + dl([("관절 가동범위 향상", "더 부드러운 움직임", "관절을 다양한 방향으로 부드럽게 움직일 수 있도록 돕습니다."),
                     ("근육 긴장 완화", "굳은 근육의 이완", "장시간 앉아 있거나 반복적인 움직임으로 굳은 근육을 이완합니다."),
@@ -391,13 +412,15 @@ ISSUES.append(dict(
     </dl>"""),
         sheet("routine", "Trainer&#8217;s Prescription", "스트레칭 3선", "트레이너 처방<br>스트레칭 3선",
               "고관절, 허벅지 뒤쪽, 척추와 가슴. 하루 5분이면 충분합니다.",
-              plan([("나비 자세 · 20~30초 × 2회", ["목적: 고관절 주변과 허벅지 안쪽 이완", "양 발바닥을 붙이고 앉아 무릎을 양옆으로 자연스럽게 열어 줍니다"]),
+              art.fig_row([(art.BUTTERFLY, "나비 자세", "20~30초 × 2회"), (art.FORWARD_FOLD, "체전굴", "20~30초 × 2회"), (art.COBRA, "코브라 자세", "15~20초 × 2회")])
+              + "\n" + plan([("나비 자세 · 20~30초 × 2회", ["목적: 고관절 주변과 허벅지 안쪽 이완", "양 발바닥을 붙이고 앉아 무릎을 양옆으로 자연스럽게 열어 줍니다"]),
                     ("체전굴 · 20~30초 × 2회", ["목적: 허벅지 뒤쪽과 허리 주변 이완", "다리를 앞으로 뻗고 앉아 요가 블록을 활용해 상체를 천천히 숙입니다"]),
                     ("코브라 자세 · 15~20초 × 2회", ["목적: 복부와 가슴 앞쪽 이완, 척추 신전", "엎드린 상태에서 양손으로 바닥을 밀어 상체를 부드럽게 들어 올립니다"])])
               + '\n    <p class="notice">반동을 주지 말고, 통증이 느껴지지 않는 범위에서 호흡을 유지하며 진행해 주세요.</p>'),
         sheet("challenge", "Wellness Challenge", "TOUCH THE FLOOR!", "TOUCH<br>THE FLOOR!",
               "한 달간의 꾸준한 스트레칭으로 손끝이 바닥에 닿는 변화를 경험해 보세요.",
-              '    <div class="goal"><span class="n">8<small>TIMES</small></span><p>월 8회 이상 처방 스트레칭을 실천하고, 시작보다 유연성을 높이는 것이 목표입니다.</p></div>\n'
+              '    <div class="goal"><span class="n">8<small>TIMES</small></span><p>월 8회 이상 처방 스트레칭을 실천하고, 시작보다 유연성을 높이는 것이 목표입니다.</p></div>\n    '
+              + art.fig(art.checks8()) + "\n"
               + OVERVIEW("TOUCH THE FLOOR!", "2027년 3월", "월 8회 이상 Trainer&#8217;s Prescription 스트레칭 실천, 시작 대비 유연성 향상", "운영자 입회하에 시작과 종료 시 스탠딩 포워드 벤드 측정 및 사진 기록")
               + '\n    <h3 class="sub-h">진행 일정</h3>\n'
               + plan([("참가 신청 · 3월 1일부터", ["The Gym 데스크에서 성함과 소속 입주사를 기재하고 신청합니다", "최초 측정 일정을 개별로 안내해 드립니다"]),
@@ -406,7 +429,8 @@ ISSUES.append(dict(
                       ("최종 측정 · 챌린지 종료일", ["최초와 동일한 방법으로 최종 측정과 사진 촬영을 진행합니다", "시작과 종료의 변화량을 비교합니다"]),
                       ("결과 발표 · 4월 5일", ["4월호 웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다"])])
               + "\n" + cert()
-              + '\n    <h3 class="sub-h">Measurement · 측정 기준</h3>\n'
+              + '\n    <h3 class="sub-h">Measurement · 측정 기준</h3>\n    '
+              + art.fig(art.STAND_FOLD.replace('class="art-fig"', 'class="art-svg art-pose"'), "손끝과 바닥 사이의 거리를 잽니다") + "\n"
               + dl([("측정 동작", "스탠딩 포워드 벤드", "양발을 모으고 무릎을 편 상태에서 상체를 앞으로 숙입니다."),
                     ("측정 항목", "손끝과 바닥 사이 거리 (cm)", "손바닥이 바닥에 닿으면 목표 달성으로 기록합니다."),
                     ("측정 도구", "요가 매트 · 줄자 · 스마트폰", "사진 촬영으로 기록을 남깁니다."),
@@ -424,6 +448,7 @@ ISSUES.append(dict(
 
 # --------------------------------------------------------------------------- pages
 def issue_page(it):
+    art._n[0] = 0  # figure numbers restart in every issue
     tiles = "\n".join(
         f'    <button type="button" data-open="dlg-{k}"><span class="ti">{_ic(ICONS[it.get("icons", {}).get(k, TILE_ICON[k])])}</span><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t.replace("<br>", " <br>")}</b><span class="d">{d}</span></button>'
         for i, (k, lbl, t, d) in enumerate(it["tiles"], 1))
@@ -436,8 +461,8 @@ def issue_page(it):
     routine = ""
     if it.get("routine"):
         r = it["routine"]
-        steps = ",".join('{t:"%s",mv:[%s]}' % (t, ",".join(f'"{m}"' for m in mv)) for t, mv in r["steps"])
-        routine = f'<script>window.ROUTINE={{sec:{r["sec"]},steps:[{steps}]}};</script>\n'
+        steps = [dict(t=t, mv=mv, fig=(r["figs"][i] if r.get("figs") else "")) for i, (t, mv) in enumerate(r["steps"])]
+        routine = "<script>window.ROUTINE=" + json.dumps(dict(sec=r["sec"], steps=steps), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"
     certjs = ""
     if CERT_URL and it.get("cert"):
         c = it["cert"]

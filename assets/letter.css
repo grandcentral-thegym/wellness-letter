@@ -565,3 +565,38 @@ html.gated body>*:not(.gate){display:none!important}
   .idx .ti{grid-row:1 / span 3;align-self:center}
   .idx button::after{top:50%;margin-top:-4px}
 }
+
+/* illustrations inside the pages */
+figure.art{margin:6px 0 0;padding:20px 14px 16px;background:var(--white);border:1px solid var(--rule);display:grid;gap:10px;justify-items:center}
+figure.art .art-svg{width:100%;max-width:440px;height:auto;display:block;margin:0}
+figure.art .art-pose{max-width:180px}
+figure.art figcaption{font-size:13px;color:var(--muted);text-align:center}
+.art-row{display:grid;gap:12px}
+.art-row.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.art-row>div{background:var(--white);border:1px solid var(--rule);padding:14px 10px 16px;display:grid;justify-items:center;gap:4px;text-align:center}
+.art-row .art-fig{width:100%;max-width:150px;height:auto}
+.art-row b{font-family:var(--f-serif);font-weight:400;font-size:16px;margin-top:4px}
+.art-row span{font-size:13px;color:var(--muted)}
+.rx-figbig{width:150px;height:162px;display:grid;place-items:center}
+.rx-figbig:empty{display:none}
+.rx-figbig svg{width:100%;height:auto}
+.rx-steps>li.has-fig{grid-template-columns:84px minmax(0,1fr);align-items:center}
+.rx-steps>li.has-fig .m{display:grid;justify-items:center;gap:0;font-size:13px;color:var(--muted)}
+.rx-steps>li.has-fig .m small{display:inline;margin-left:1px}
+.rx-fig{display:block;width:76px;background:var(--white);border:1px solid var(--rule);margin-bottom:4px}
+.rx-fig svg{width:100%;height:auto;display:block}
+@media (max-width:640px){
+  figure.art{padding:16px 8px 12px}
+  .art-row.n3{gap:6px}
+  .art-row>div{padding:10px 4px 12px}
+  .art-row b{font-size:14px}
+  .art-row span{font-size:11px}
+}
+
+/* plates: hairline frame on paper, numbered caption in the letter's small capitals */
+figure.art{background:var(--paper);border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:26px 14px 14px;gap:14px}
+figure.art figcaption{font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:baseline;justify-content:center;flex-wrap:wrap}
+figure.art figcaption i{font-style:normal;font-family:var(--f-geo);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.art-row>div{background:var(--paper);border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.rx-fig{background:var(--paper);border:0;border-bottom:1px solid var(--rule)}
+.rx-figbig{width:132px;height:142px}
