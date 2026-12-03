@@ -7,7 +7,7 @@ function openSheet(id){const d=document.getElementById(id);if(!d)return;$$("dial
 $$("[data-open]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.open)));
 $$("dialog.sheet").forEach(d=>{
   d.addEventListener("close",()=>{if(!$$("dialog[open]").length)document.documentElement.classList.remove("locked")});
-  d.querySelector("[data-close]").addEventListener("click",()=>d.close());
+  d.querySelectorAll("[data-close],[data-close2]").forEach(b=>b.addEventListener("click",()=>d.close()));
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
 

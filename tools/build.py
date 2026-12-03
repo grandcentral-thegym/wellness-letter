@@ -52,6 +52,7 @@ def head(title, depth, guard=""):
 <link rel="stylesheet" href="{up}assets/letter.css">
 <link rel="stylesheet" href="{up}assets/pager.css">
 <link rel="stylesheet" href="{up}assets/gate.css">
+<link rel="stylesheet" href="{up}assets/poster.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
@@ -280,7 +281,7 @@ ISSUES = []
 
 # ---- 2027-01
 ISSUES.append(dict(
-    id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방", tag="Heart Health",
+    id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방", tag="Heart Health", poster=True,
     hero=("gym-run.jpg", "창가에 러닝머신이 줄지어 선 The Gym"), ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
     cert=dict(type="sum", unit="km", goal=50, label="오늘 달린 거리 (km)", photo=True),
     h1="새해 첫 웰니스 습관,<br>심장을 깨우는 움직임에서 시작합니다",
@@ -527,6 +528,19 @@ def issue_page(it):
     tiles = "\n".join(
         f'    <button type="button" data-open="dlg-{k}"><span class="ti">{_ic(ICONS[it.get("icons", {}).get(k, TILE_ICON[k])])}</span><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t.replace("<br>", " <br>")}</b><span class="d">{d}</span></button>'
         for i, (k, lbl, t, d) in enumerate(it["tiles"], 1))
+    # One-page poster of the issue (assets/poster/<id>.jpg, made with tools/poster.py): a button on the front page opens it.
+    poster_btn = poster_dlg = ""
+    if it.get("poster"):
+        poster_btn = '  <button type="button" class="btn poster-btn" data-open="dlg-poster">레터 보기<i aria-hidden="true">→</i></button>\n'
+        poster_dlg = f"""
+<dialog class="sheet" id="dlg-poster" aria-labelledby="dlg-poster-t">
+  <div class="sheet-bar"><div><span class="lbl">Wellness Letter · {it['month']}</span><strong id="dlg-poster-t">{it['ko']} 한 장으로 보기</strong></div><button type="button" class="close" data-close>닫기</button></div>
+  <div class="sheet-body poster-body">
+    <p class="small poster-hint">옆으로 밀어 보시거나 두 손가락으로 확대해 보실 수 있습니다.</p>
+    <div class="poster-view"><img src="../assets/poster/{it['id']}.jpg" alt="{it['ko']} 웰니스 레터 포스터: {it['theme']}" width="2246" height="1588"></div>
+    <p class="poster-acts"><a class="linkbtn" href="../assets/poster/{it['id']}.pdf" target="_blank" rel="noopener">PDF로 열기</a><button type="button" class="btn ghost" data-close2>닫기</button></p>
+  </div>
+</dialog>"""
     prizes = dl(it["prizes"])
     note = "\n".join(f"    <p>{t}</p>" for t in it["note"])
     tipjs = ",".join('["%s","%s"]' % t for t in it["tips"])
@@ -561,7 +575,7 @@ def issue_page(it):
     </div>
   </section>
   <p class="hello" id="hello"></p>
-  <section class="ednote">
+{poster_btn}  <section class="ednote">
     <span class="lbl">Editor&#8217;s Note · 여는 글</span>
 {note}
     <button type="button" class="linkbtn note-more" id="noteMore">여는 글 더 읽기</button>
@@ -583,7 +597,7 @@ def issue_page(it):
 {prizes}
   </div>
 </main>
-""" + FOOT + TABBAR.replace("__INFO__", "안내") + "".join(it["sheets"]()) + f"""
+""" + FOOT + TABBAR.replace("__INFO__", "안내") + "".join(it["sheets"]()) + poster_dlg + f"""
 
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 </body></html>

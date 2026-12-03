@@ -1,0 +1,17 @@
+/* "레터 보기": the issue's one-page poster, opened from the front page and closed again */
+.poster-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:18px 0 0;padding:15px 22px;font-size:15px;letter-spacing:.08em}
+.poster-btn i{font-style:normal;transition:transform .2s}
+.poster-btn:hover i{transform:translateX(4px)}
+.poster-body{padding-top:20px;display:grid;gap:14px;align-content:start;justify-items:center}
+.poster-hint{display:none;text-align:center}
+.poster-view{width:100%;max-width:1123px;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);background:var(--white)}
+.poster-view img{display:block;width:100%;height:auto;max-width:none}
+.poster-acts{margin:0;display:flex;gap:18px;align-items:center;justify-content:center}
+.poster-acts .linkbtn{color:inherit;text-decoration:none}
+.poster-acts .btn{padding:10px 26px}
+@media (max-width:640px){
+  .wrap:has(>.cover)>.poster-btn{width:auto;margin-left:20px;margin-right:20px}
+  .poster-hint{display:block}
+  /* A4 landscape on a phone: show it large and let it be panned sideways */
+  .poster-view img{width:230%}
+}
