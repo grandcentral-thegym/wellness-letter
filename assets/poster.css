@@ -7,10 +7,9 @@
 .poster-mini:active img{transform:scale(.97)}
 .poster-mini span{font-size:11px;letter-spacing:.18em;color:var(--muted);border-bottom:1px solid currentColor;padding-bottom:2px}
 .poster-body{padding-top:12px;padding-bottom:12px;display:grid;gap:10px;align-content:start;justify-items:center}
-/* the whole poster at once, as large as the screen allows: nothing to drag */
-.poster-view{width:fit-content;max-width:100%;border:1px solid var(--rule);background:var(--white)}
-.poster-view img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 158px)}
-@media (max-height:520px){.poster-view img{max-height:none}}
+/* the whole landscape poster at once, as wide as the screen: nothing to drag */
+.poster-view{width:100%;max-width:1123px;border:1px solid var(--rule);background:var(--white)}
+.poster-view img{display:block;width:100%;height:auto}
 .poster-acts{margin:0;display:flex;gap:18px;align-items:center;justify-content:center}
 .poster-acts .linkbtn{color:inherit;text-decoration:none}
 .poster-acts .btn{padding:8px 26px}
@@ -20,8 +19,4 @@
   .poster-mini img{width:118px}
   .poster-mini span{font-size:10px}
   .poster-body{padding-left:6px;padding-right:6px}
-}
-/* phone held upright: a tall edition of the poster fills the screen, upright */
-@media (max-width:640px) and (orientation:portrait){
-  .poster-view img{max-height:calc(100dvh - 150px)}
 }
