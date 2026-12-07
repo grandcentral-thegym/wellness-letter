@@ -48,7 +48,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;border-bo
 .meta{display:flex;gap:16px;justify-content:flex-end}
 main{display:grid;grid-template-columns:292px minmax(0,1fr) 236px;gap:22px;min-height:0}
 .photo{position:relative;overflow:hidden;background:#111}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo img,.photo svg.plate{width:100%;height:100%;object-fit:cover;display:block}
 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,18,.1) 30%,rgba(12,14,18,.86) 100%)}
 .photo div{position:absolute;left:20px;right:18px;bottom:20px;z-index:1;color:#fff;display:grid;gap:8px}
 .photo .lbl{color:rgba(255,255,255,.8)}
@@ -90,6 +90,29 @@ footer b{font-weight:400;color:#16181A}
 """
 
 
+def heart_plate():
+    """Cover artwork for the heart-health issue: a fine-line heart on a dial, crossed by a pulse trace."""
+    import math
+    ticks = "".join(
+        f'<line x1="{150+math.cos(a)*r1:.1f}" y1="{168+math.sin(a)*r1:.1f}" x2="{150+math.cos(a)*126:.1f}" y2="{168+math.sin(a)*126:.1f}" stroke="{c}" stroke-width="{w}"/>'
+        for k in range(60)
+        for a, r1, c, w in [(math.radians(k * 6 - 90), 118 if k % 5 == 0 else 122, "#A07E4F" if k % 5 == 0 else "rgba(255,255,255,.22)", 1 if k % 5 == 0 else .6)])
+    heart = "M150 232 C 78 180, 80 108, 118 108 C 136 108, 150 122, 150 138 C 150 122, 164 108, 182 108 C 220 108, 222 180, 150 232 Z"
+    ecg = "M-10 172 H70 q6 -9 12 0 h12 l5 7 l9 -58 l9 80 l6 -29 h14 q10 -16 20 0 H310"
+    return f"""<svg class="plate" viewBox="0 0 300 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="pg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#2b2f38"/><stop offset=".55" stop-color="#15181e"/><stop offset="1" stop-color="#0b0d11"/></radialGradient>
+<linearGradient id="eg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".9"/><stop offset=".8" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="300" height="440" fill="url(#pg)"/>
+<g fill="none"><circle cx="150" cy="168" r="134" stroke="rgba(255,255,255,.08)"/><circle cx="150" cy="168" r="100" stroke="rgba(255,255,255,.07)"/><circle cx="150" cy="168" r="160" stroke="rgba(255,255,255,.05)"/></g>
+{ticks}
+<path d="{heart}" fill="rgba(160,126,79,.10)" stroke="#A07E4F" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="{heart}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".6" transform="translate(150 168) scale(1.12) translate(-150 -168)"/>
+<path d="{ecg}" fill="none" stroke="url(#eg)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="204" cy="172" r="2.6" fill="#C9A46B"/>
+<text x="150" y="26" text-anchor="middle" font-family="Jost,sans-serif" font-size="7.5" letter-spacing="2.6" fill="rgba(255,255,255,.6)">RESTING HEART RATE · 60 – 100 BPM</text>
+</svg>"""
+
+
 def january():
     figs = "".join(f'<div>{f}<i>{i:02d}</i><span>{n}</span></div>' for i, (f, n) in enumerate(zip(art.ROUTINE_JAN, MOVES), 1))
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>The Gym Wellness Letter · 2027년 1월호 포스터</title>
@@ -101,7 +124,7 @@ def january():
   <div class="meta"><span class="lbl">No. 01</span><span class="lbl">January 2027</span><span class="lbl">Heart Health</span></div>
 </header>
 <main>
-  <section class="photo"><img src="{img_data('gym-run.jpg')}" alt="">
+  <section class="photo">{heart_plate()}
     <div><span class="lbl">This Month&#8217;s Topic</span><span class="tag">Heart Health</span>
     <h1>새해 첫 웰니스 습관,<br>심장을 깨우는<br>움직임에서 시작합니다</h1>
     <p>거창한 목표보다 매일의 작은 움직임이 겨울철 심혈관 건강을 지킵니다.</p></div>
