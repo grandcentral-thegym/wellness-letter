@@ -5,6 +5,13 @@ const pad=n=>String(n).padStart(2,"0");
 /* ---------- popups ---------- */
 function openSheet(id){const d=document.getElementById(id);if(!d)return;$$("dialog[open]").forEach(x=>{if(x!==d)x.close()});if(!d.open)d.showModal();document.documentElement.classList.add("locked");d.querySelector(".sheet-body").scrollTop=0;const pg=d.querySelector(".page");if(pg&&pg._pagerReset)pg._pagerReset()}
 $$("[data-open]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.open)));
+/* a miniature that enlarges into its popup (the issue poster) */
+$$("[data-zoom]").forEach(b=>b.addEventListener("click",()=>{
+  const d=document.getElementById(b.dataset.open),v=d&&d.querySelector(".poster-view"),i=b.querySelector("img");
+  if(!v||!i||!v.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const a=i.getBoundingClientRect(),z=v.getBoundingClientRect();
+  v.animate([{transformOrigin:"0 0",transform:`translate(${a.left-z.left}px,${a.top-z.top}px) scale(${a.width/z.width})`},{transformOrigin:"0 0",transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"});
+}));
 $$("dialog.sheet").forEach(d=>{
   d.addEventListener("close",()=>{if(!$$("dialog[open]").length)document.documentElement.classList.remove("locked")});
   d.querySelectorAll("[data-close],[data-close2]").forEach(b=>b.addEventListener("click",()=>d.close()));

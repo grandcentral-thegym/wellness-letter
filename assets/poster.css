@@ -1,7 +1,11 @@
-/* "레터 보기": the issue's one-page poster, opened from the front page and closed again */
-.poster-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:18px 0 0;padding:15px 22px;font-size:15px;letter-spacing:.08em}
-.poster-btn i{font-style:normal;transition:transform .2s}
-.poster-btn:hover i{transform:translateX(4px)}
+/* "레터 보기": a miniature of the issue's one-page poster beside the greeting; pressing it enlarges the poster */
+.hello-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hello-row .hello{min-width:0}
+.poster-mini{appearance:none;border:0;background:none;padding:0;margin:20px 4px 0 0;cursor:pointer;display:grid;gap:9px;justify-items:center;color:inherit;font:inherit}
+.poster-mini img{display:block;width:200px;height:auto;border:1px solid var(--rule);background:var(--white);box-shadow:0 10px 24px -12px rgba(20,22,27,.45),0 2px 5px rgba(20,22,27,.12);transform:rotate(1.6deg);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.poster-mini:hover img,.poster-mini:focus-visible img{transform:rotate(0) scale(1.05);box-shadow:0 18px 34px -14px rgba(20,22,27,.55),0 3px 8px rgba(20,22,27,.14)}
+.poster-mini:active img{transform:scale(.97)}
+.poster-mini span{font-size:11px;letter-spacing:.18em;color:var(--muted);border-bottom:1px solid currentColor;padding-bottom:2px}
 .poster-body{padding-top:20px;display:grid;gap:14px;align-content:start;justify-items:center}
 .poster-hint{display:none;text-align:center}
 .poster-view{width:100%;max-width:1123px;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);background:var(--white)}
@@ -10,7 +14,10 @@
 .poster-acts .linkbtn{color:inherit;text-decoration:none}
 .poster-acts .btn{padding:10px 26px}
 @media (max-width:640px){
-  .wrap:has(>.cover)>.poster-btn{width:auto;margin-left:20px;margin-right:20px}
+  .hello-row{gap:14px;align-items:start}
+  .poster-mini{margin:18px 0 0}
+  .poster-mini img{width:118px}
+  .poster-mini span{font-size:10px}
   .poster-hint{display:block}
   /* A4 landscape on a phone: show it large and let it be panned sideways */
   .poster-view img{width:230%}

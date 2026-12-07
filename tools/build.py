@@ -531,7 +531,7 @@ def issue_page(it):
     # One-page poster of the issue (assets/poster/<id>.jpg, made with tools/poster.py): a button on the front page opens it.
     poster_btn = poster_dlg = ""
     if it.get("poster"):
-        poster_btn = '  <button type="button" class="btn poster-btn" data-open="dlg-poster">레터 보기<i aria-hidden="true">→</i></button>\n'
+        poster_btn = f'    <button type="button" class="poster-mini" data-open="dlg-poster" data-zoom aria-label="{it["ko"]} 포스터 크게 보기"><img src="../assets/poster/{it["id"]}-s.jpg" alt="" width="560" height="396"><span>레터 보기</span></button>\n'
         poster_dlg = f"""
 <dialog class="sheet" id="dlg-poster" aria-labelledby="dlg-poster-t">
   <div class="sheet-bar"><div><span class="lbl">Wellness Letter · {it['month']}</span><strong id="dlg-poster-t">{it['ko']} 한 장으로 보기</strong></div><button type="button" class="close" data-close>닫기</button></div>
@@ -574,8 +574,10 @@ def issue_page(it):
       <p class="cover-sub">{it['sub']}</p>
     </div>
   </section>
-  <p class="hello" id="hello"></p>
-{poster_btn}  <section class="ednote">
+  <div class="hello-row">
+    <p class="hello" id="hello"></p>
+{poster_btn}  </div>
+  <section class="ednote">
     <span class="lbl">Editor&#8217;s Note · 여는 글</span>
 {note}
     <button type="button" class="linkbtn note-more" id="noteMore">여는 글 더 읽기</button>
