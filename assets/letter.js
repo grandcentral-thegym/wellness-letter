@@ -105,7 +105,7 @@ addEventListener("hashchange",fromHash);setTimeout(fromHash,0);
  function cue(end){
    try{navigator.vibrate&&navigator.vibrate(end?[200,100,200]:200)}catch(e){}
    try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=end?660:880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(end?.5:.2))}catch(e){}}
- function loop(){const now=performance.now(),was=stepAt();left-=(now-last)/1000;last=now;if(left<=0){left=0;stop();cue(true)}else if(stepAt()!==was)cue();draw()}
+ function loop(){const now=performance.now(),was=stepAt();left-=(now-last)/1000;last=now;if(left<=0){left=0;stop();cue(true);document.dispatchEvent(new CustomEvent("gc-routine-done"))}else if(stepAt()!==was)cue();draw()}
  function start(){if(left<=0)left=TOTAL;run=true;last=performance.now();tick=setInterval(loop,250);
    try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=ac||new AC();ac.resume()}}catch(e){}
    try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>{wl=l}).catch(()=>{})}catch(e){}

@@ -52,7 +52,32 @@ function drawProg(){
   else{big=`${st.count||0}<small>/ ${st.goal} ${esc(st.unit)}</small>`;pct=(st.count||0)/st.goal;
     sub=(st.count||0)>=st.goal?"목표를 채우셨습니다. 축하드립니다.":st.today?"오늘 체크 완료. 내일 또 만나요.":`${st.goal-(st.count||0)}회 남았습니다`;
     q("#cSend").disabled=!!st.today}
-  p.innerHTML=`<dl class="kv" style="grid-template-columns:1fr"><div><dt>나의 기록</dt><dd>${big}</dd></div></dl><div class="bar"><i style="width:${Math.max(0,Math.min(1,pct))*100}%"></i></div><p class="small">${sub}</p>`;
+  p.innerHTML=`<dl class="kv" style="grid-template-columns:1fr"><div><dt>나의 기록</dt><dd>${big}</dd></div></dl><div class="bar"><i style="width:${Math.max(0,Math.min(1,pct))*100}%"></i></div><p class="small">${sub}</p>${rankLine(st)?`<p class="cert-rank">${rankLine(st)}</p>`:""}`;
+}
+/* where I stand among the members taking part (only my own place and the number of members: no names) */
+function rankLine(s){
+  if(!s||!s.riders)return "";
+  const who=`함께하는 회원 ${s.riders}명`;
+  if(!s.rank)return who;
+  const gap=s.rank===1?"가장 앞서 계십니다":typeof s.gap==="number"&&s.gap>0?`앞 순위까지 ${fmt(s.gap)} ${esc(s.unit)}`:"";
+  return `현재 ${s.rank}위${gap?" · "+gap:""} · ${who}`;
+}
+window.GC_rankLine=rankLine;
+/* records that could not be sent (no signal in the lift, for example) wait on this device and go up the next time the letter is opened.
+   Each record carries a key so the backend never counts the same one twice. */
+const PK="gc-pending";
+const rdP=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return []}};
+const wrP=a=>{try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}};
+const post=b=>fetch(C.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(r=>r.json());
+let flushing=false;
+async function flush(){
+  if(flushing)return;flushing=true;
+  try{for(const it of rdP()){
+    let j;try{j=await post(it)}catch(e){break}
+    wrP(rdP().filter(x=>x.key!==it.key));
+    if(j&&j.ok&&it.month===C.month){st=j;drawProg();msg("보관해 둔 기록을 올렸습니다.","ok");document.dispatchEvent(new CustomEvent("gc-cert-done"))}
+    else if(j&&!j.ok&&it.month===C.month)msg("보관해 둔 기록을 올리지 못했습니다: "+(j.error||""),"err");
+  }}finally{flushing=false}
 }
 async function load(){
   if(!me)return;
@@ -72,7 +97,7 @@ q("#cSend").addEventListener("click",async()=>{
   if(busy)return;
   const name=me?me.name:q("#cName").value.trim(),tenant=me?me.tenant:q("#cTenant").value.trim();
   if(!name||!tenant)return msg("성함과 입주사를 모두 입력해 주세요.","err");
-  const body={month:C.month,name,tenant};if(member)body.phone=member.phone;
+  const body={month:C.month,name,tenant,key:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)};if(member)body.phone=member.phone;
   if(C.type!=="count"){const v=parseFloat(q("#cVal").value);if(!isFinite(v)||v<=0)return msg("숫자로 입력해 주세요. 예: 5.2","err");body.value=v}
   if(C.type==="pair")body.kind=q("#cKind").value;
   const f=q("#cFile").files[0];
@@ -81,14 +106,19 @@ q("#cSend").addEventListener("click",async()=>{
   try{
     if(f)body.photo=await shrink(f);
     /* text/plain keeps this a simple request, which the Apps Script web app accepts without a CORS preflight */
-    const r=await fetch(C.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
-    const j=await r.json();
+    let j;
+    try{j=await post(body)}
+    catch(e){ /* no answer from the backend: keep the record and send it later */
+      const a=rdP();a.push(body);
+      if(wrP(a)){if(q("#cVal"))q("#cVal").value="";q("#cFile").value="";q("#cFileName").textContent=C.photo?"인증 사진 찍기 · 고르기":"사진 추가 (선택)";
+        msg("연결이 고르지 않아 기록을 보관해 두었습니다. 다음에 레터를 여실 때 자동으로 올려 드립니다.","ok");busy=false;q("#cSend").disabled=false;return}
+      throw e}
     if(!j.ok)msg(j.error||"올리지 못했습니다. 잠시 후 다시 시도해 주세요.","err");
     else{me={name,tenant};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}
       st=j;if(q("#cVal"))q("#cVal").value="";q("#cFile").value="";q("#cFileName").textContent=C.photo?"인증 사진 찍기 · 고르기":"사진 추가 (선택)";
-      drawMe();drawProg();msg("인증이 올라갔습니다. 수고하셨습니다.","ok")}
+      drawMe();drawProg();msg("인증이 올라갔습니다. 수고하셨습니다.","ok");document.dispatchEvent(new CustomEvent("gc-cert-done"))}
   }catch(e){msg("올리지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.","err")}
   busy=false;if(!(st&&st.type==="count"&&st.today))q("#cSend").disabled=false;
 });
-drawMe();load();
+drawMe();load().then(flush);
 })();

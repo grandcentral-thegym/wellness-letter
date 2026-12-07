@@ -45,6 +45,7 @@ function drawCh(){
   else if(C.goal)big=`0<small>/ ${C.type==="pair"?"−":""}${C.goal} ${esc(C.unit||"")}</small>`;
   v.innerHTML=big;bar.style.width=Math.max(0,Math.min(1,pct))*100+"%";
   s.textContent=pct>=1?"목표를 달성하셨습니다":(L.ch||"").split(" · ").pop()||"";
+  const r=$("#tdChR");if(r)r.textContent=window.GC_rankLine?window.GC_rankLine(st):"";
 }
 document.addEventListener("gc-status",drawCh);drawCh();
 const go=$("#tdGo");

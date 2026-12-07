@@ -53,6 +53,7 @@ def head(title, depth, guard=""):
 <link rel="stylesheet" href="{up}assets/pager.css">
 <link rel="stylesheet" href="{up}assets/gate.css">
 <link rel="stylesheet" href="{up}assets/poster.css">
+<link rel="stylesheet" href="{up}assets/ritual.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
@@ -96,6 +97,17 @@ ICONS = {
     "pin": '<path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
 }
 TILE_ICON = {"letter": "heart", "routine": "timer", "challenge": "flag", "results": "trophy", "gx": "calendar", "pt": "dumbbell", "next": "next", "info": "pin"}
+
+
+# One question a month, taken from that issue's health information (answer = index into choices).
+QUIZ = {
+    "2027-01": dict(q="세계보건기구(WHO)가 성인에게 권장하는<br>주당 중강도 유산소 활동 시간은?", choices=["60~90분", "150~300분"], answer=1,
+                    why="WHO는 성인에게 주당 150~300분의 중강도 유산소 신체활동을 권장합니다. 하루 30분씩 주 5일이면 150분입니다."),
+    "2027-02": dict(q="WHO는 과일 주스에 든 당을<br>어떻게 분류할까요?", choices=["생과일과 같은 당", "꿀·시럽과 같은 당류"], answer=1,
+                    why="WHO는 과일 주스에 든 당을 꿀, 시럽과 같은 당류로 분류합니다. 주스보다 생과일을 권해 드립니다."),
+    "2027-03": dict(q="운동을 마친 뒤에 권장하는<br>스트레칭은 무엇일까요?", choices=["동적 웜업", "정적 스트레칭"], answer=1,
+                    why="운동 전에는 동적 웜업, 운동 후에는 정적 스트레칭을 권장합니다. 정적 스트레칭은 한 동작당 약 10~30초 유지가 일반적입니다."),
+}
 
 
 def sheet(key, lbl, title, h2, lede, body, wide=False):
@@ -562,6 +574,25 @@ def issue_page(it):
              'if(sessionStorage.getItem("gc-preview"))return}catch(e){}'
              f'if("{it["id"]}">now&&"{it["id"]}"!=="{ISSUES[0]["id"]}")location.replace("../")}})();</script>\n')
     guard += '<script>window.GC_CH={name:"%s",start:"%s",end:"%s"};</script>\n' % it["ch"]
+    qz = QUIZ.get(it["id"])
+    quiz_card = quiz_dlg = quizjs = ""
+    if qz:
+        quiz_card = (f'\n    <button type="button" class="quiz-card" id="quizCard" data-open="dlg-quiz"><span class="lbl">The Quiz · {it["month"]}</span>'
+                     f'<span class="qc-q">{qz["q"].replace("<br>", " ")}</span><span class="qc-go">풀어 보기</span></button>')
+        quiz_dlg = sheet("quiz", f"The Quiz · {it['month']}", "이달의 퀴즈", "이달의 퀴즈", "이번 호 건강 정보에서 한 문제를 골랐습니다.", '    <div class="quiz" id="quizPane"></div>')
+        quizjs = "<script>window.GC_QUIZ=" + json.dumps(dict(issue=it["id"], url=CERT_URL, **qz), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"
+    ritual = f"""  <section class="ritual" id="ritual" aria-label="오늘의 웰니스">
+    <div class="rt-list">
+      <div class="rt-head"><div><span class="lbl">Daily Ritual</span><h2>오늘의 웰니스</h2></div><span class="rt-count"><b id="rtN">0</b> / 3</span></div>
+      <ul>
+        <li data-r="read"><button type="button" data-open="dlg-letter"><i aria-hidden="true">✓</i><b>이달의 건강 정보 읽기</b><span>3분</span></button></li>
+        <li data-r="routine"><button type="button" data-open="dlg-routine"><i aria-hidden="true">✓</i><b>{"하루 5분 루틴 마치기" if it.get("routine") else "이달의 루틴 따라 하기"}</b><span>5분</span></button></li>
+        <li data-r="cert"><button type="button" data-open="dlg-challenge"><i aria-hidden="true">✓</i><b>챌린지 기록 올리기</b><span>{it['ch'][0]}</span></button></li>
+      </ul>
+      <p class="rt-done" id="rtDone" hidden>오늘의 웰니스를 모두 마치셨습니다. 내일 다시 뵙겠습니다.</p>
+    </div>{quiz_card}
+  </section>
+"""
     return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard) + f"""
 <main class="wrap">
   <section class="cover">
@@ -583,11 +614,12 @@ def issue_page(it):
   </section>
 
   <section class="today" aria-label="오늘">
-    <div class="td" id="tdCh"><span class="lbl">My Challenge</span><span class="td-t">{it['ch'][0]}</span><b id="tdChV">–</b><div class="bar"><i id="tdChBar" style="width:0"></i></div><span id="tdChS"></span><button type="button" class="linkbtn" id="tdGo">인증하러 가기</button></div>
+    <div class="td" id="tdCh"><span class="lbl">My Challenge</span><span class="td-t">{it['ch'][0]}</span><b id="tdChV">–</b><div class="bar"><i id="tdChBar" style="width:0"></i></div><span id="tdChS"></span><span id="tdChR"></span><button type="button" class="linkbtn" id="tdGo">인증하러 가기</button></div>
     <div class="td" id="tdGx"><span class="lbl">Next GX Class</span><span class="td-t">다음 GX 수업</span><b></b><span></span></div>
     <div class="td" id="tdTip"><span class="lbl">Today&#8217;s Tip</span><span class="td-t">오늘의 한 가지</span><b></b><span></span></div>
   </section>
 
+{ritual}
   <div class="sec-head"><span class="lbl">In This Issue</span><span class="hint">이번 호 차례</span></div>
   <nav class="idx" aria-label="이번 호 차례">
 {tiles}
@@ -598,9 +630,10 @@ def issue_page(it):
 {prizes}
   </div>
 </main>
-""" + FOOT + TABBAR.replace("__INFO__", "안내") + "".join(it["sheets"]()) + poster_dlg + f"""
+""" + FOOT + TABBAR.replace("__INFO__", "안내") + "".join(it["sheets"]()) + poster_dlg + quiz_dlg + f"""
 
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
+{quizjs}<script src="../assets/ritual.js"></script>
 </body></html>
 """)
 

@@ -147,7 +147,57 @@ function status_(month, name, tenant, phone) {
     out.count = Object.keys(days).length;
     out.today = !!days[today_()];
   }
+  standing_(month, ch, ph, k, out);
   return out;
+}
+
+/* 참여 회원 수와 내 순위. 다른 회원의 이름이나 기록은 내보내지 않습니다.
+   sum(누적 거리)·count(실천 일수)는 순위와 앞 순위까지의 차이를, pair(체지방량)는 참여 회원 수만 알려 줍니다. */
+function standing_(month, ch, ph, k, out) {
+  const by = {};
+  rows_(month).forEach(function (r) {
+    if (String(r[6]) === "제외" || !String(r[7])) return;
+    const id = String(r[7]) + "|" + key_(String(r[1]), String(r[2]));
+    if (!by[id]) by[id] = { sum: 0, days: {} };
+    by[id].sum += Number(r[4]) || 0;
+    by[id].days[day_(r[0])] = 1;
+  });
+  const ids = Object.keys(by);
+  out.riders = ids.length;
+  const me = by[ph + "|" + k];
+  if (!me || ch.type === "pair") return;
+  const score = function (o) { return ch.type === "sum" ? Math.round(o.sum * 10) / 10 : Object.keys(o.days).length; };
+  const mine = score(me);
+  let rank = 1, next = null;
+  ids.forEach(function (id) { const v = score(by[id]); if (v > mine) { rank++; if (next === null || v < next) next = v; } });
+  out.rank = rank;
+  out.gap = next === null ? 0 : Math.round((next - mine) * 10) / 10;
+}
+
+/* ------------------------------------------------------------------ 이달의 퀴즈
+   레터의 [이달의 퀴즈] 답을 "YYYY-MM 퀴즈" 탭에 회원당 한 번 기록합니다. 정답은 tools/build.py 의 QUIZ 와 같아야 합니다. */
+const QUIZ_ANSWERS = { "2027-01": "150~300분", "2027-02": "꿀·시럽과 같은 당류", "2027-03": "정적 스트레칭" };
+const QUIZ_HEADER = ["시간", "이름", "입주사", "휴대폰", "고른 답", "정답 여부"];
+function quiz_(d) {
+  const right = QUIZ_ANSWERS[d.issue];
+  if (!right) return fail_("알 수 없는 퀴즈입니다.");
+  const name = clean_(d.name, 30), tenant = clean_(d.tenant, 40), ph = phone_(d.phone), answer = clean_(d.answer, 40);
+  if (!name || !tenant || !ph || !answer) return fail_("회원 정보가 필요합니다.");
+  if (!isMember_(name, tenant, d.phone)) return fail_("회원 등록이 확인되지 않습니다.");
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return fail_("잠시 후 다시 시도해 주세요."); }
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), tab = d.issue + " 퀴즈";
+    let sh = ss.getSheetByName(tab);
+    if (!sh) { sh = ss.insertSheet(tab); sh.appendRow(QUIZ_HEADER); sh.setFrozenRows(1); }
+    const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, QUIZ_HEADER.length).getValues() : [];
+    const k = key_(name, tenant);
+    const had = rows.some(function (r) { return String(r[3]) === ph && key_(String(r[1]), String(r[2])) === k; });
+    if (!had) sh.appendRow([new Date(), name, tenant, ph, answer, answer === right ? "정답" : "오답"]);
+    return json_({ ok: true, correct: answer === right, already: had });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ------------------------------------------------------------------ 웹 앱 */
@@ -166,6 +216,7 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (err) { return fail_("요청을 읽지 못했습니다."); }
   if (d.action === "register") return register_(d);
   if (d.action === "admin") return admin_(d);
+  if (d.action === "quiz") return quiz_(d);
   const ch = CHALLENGES[d.month];
   if (!ch) return fail_("알 수 없는 챌린지입니다.");
 
@@ -205,6 +256,9 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return fail_("잠시 후 다시 시도해 주세요."); }
   try {
+    /* 같은 기록이 두 번 오면(연결이 끊겨 다시 보낸 경우) 한 번만 적습니다. */
+    const cache = CacheService.getScriptCache(), ck = d.key ? "cert:" + String(d.key).slice(0, 40) : "";
+    if (ck && cache.get(ck)) return json_(status_(d.month, name, tenant, d.phone));
     if (ch.type === "count" && status_(d.month, name, tenant, d.phone).today) return fail_("오늘은 이미 체크하셨습니다. 내일 또 만나요.");
 
     let link = "";
@@ -219,6 +273,7 @@ function doPost(e) {
     }
     sheet_(d.month).appendRow([new Date(), name, tenant, kind, value, link, mark, phone_(d.phone)]);
     SpreadsheetApp.flush();
+    if (ck) cache.put(ck, "1", 21600);
     return json_(status_(d.month, name, tenant, d.phone));
   } finally {
     lock.releaseLock();
