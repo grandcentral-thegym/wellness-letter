@@ -15,7 +15,7 @@ if(box){
   let S=get(KEY);if(!S||S.day!==today())S={day:today()};
   const draw=()=>{
     let n=0;box.querySelectorAll("li[data-r]").forEach(li=>{const on=!!S[li.dataset.r];li.classList.toggle("on",on);if(on)n++;
-      li.querySelector("button").setAttribute("aria-label",li.querySelector("b").textContent+(on?" · 완료":""))});
+      li.querySelector("button").setAttribute("aria-label",li.querySelector("span").textContent+(on?" · 완료":""))});
     $("#rtN").textContent=n;$("#rtDone").hidden=n<3};
   const mark=k=>{if(S.day!==today())S={day:today()};if(S[k])return;S[k]=1;put(KEY,S);draw()};
   /* reading: the health-information popup was opened */
@@ -30,6 +30,15 @@ if(box){
   document.addEventListener("gc-status",()=>{const st=window.GC_ST;if(st&&st.type==="count"&&st.today)mark("cert")});
   box.querySelector('[data-r="cert"] button').addEventListener("click",()=>setTimeout(()=>{const c=document.getElementById("cert");if(c&&window.GC_reveal)window.GC_reveal(c)},350));
   draw();
+}
+
+/* ---------- the today row: arrows step through its cards on wide screens ---------- */
+const row=$("#today");
+if(row&&$("#tdPrev")){
+  const step=d=>row.scrollBy({left:d*row.querySelector(".td").getBoundingClientRect().width,behavior:"smooth"});
+  const sync=()=>{$("#tdPrev").disabled=row.scrollLeft<4;$("#tdNext").disabled=row.scrollLeft+row.clientWidth>row.scrollWidth-4};
+  $("#tdPrev").addEventListener("click",()=>step(-1));$("#tdNext").addEventListener("click",()=>step(1));
+  row.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);sync();
 }
 
 /* ---------- 이달의 퀴즈 ---------- */

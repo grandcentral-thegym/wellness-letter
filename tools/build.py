@@ -577,22 +577,18 @@ def issue_page(it):
     qz = QUIZ.get(it["id"])
     quiz_card = quiz_dlg = quizjs = ""
     if qz:
-        quiz_card = (f'\n    <button type="button" class="quiz-card" id="quizCard" data-open="dlg-quiz"><span class="lbl">The Quiz · {it["month"]}</span>'
-                     f'<span class="qc-q">{qz["q"].replace("<br>", " ")}</span><span class="qc-go">풀어 보기</span></button>')
+        quiz_card = (f'\n    <button type="button" class="td td-quiz" id="quizCard" data-open="dlg-quiz"><span class="lbl">The Quiz</span><span class="td-t">이달의 퀴즈</span>'
+                     f'<b class="qc-q">{qz["q"].replace("<br>", " ")}</b><span class="linkbtn qc-go">풀어 보기</span></button>')
         quiz_dlg = sheet("quiz", f"The Quiz · {it['month']}", "이달의 퀴즈", "이달의 퀴즈", "이번 호 건강 정보에서 한 문제를 골랐습니다.", '    <div class="quiz" id="quizPane"></div>')
         quizjs = "<script>window.GC_QUIZ=" + json.dumps(dict(issue=it["id"], url=CERT_URL, **qz), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"
-    ritual = f"""  <section class="ritual" id="ritual" aria-label="오늘의 웰니스">
-    <div class="rt-list">
-      <div class="rt-head"><div><span class="lbl">Daily Ritual</span><h2>오늘의 웰니스</h2></div><span class="rt-count"><b id="rtN">0</b> / 3</span></div>
+    # "오늘의 웰니스" and the quiz are cards of the dark today row, which is swiped sideways: they add no height to the page.
+    ritual = f"""    <div class="td td-rt" id="ritual"><span class="lbl">Daily Ritual</span><span class="td-t">오늘의 웰니스 <span class="rt-count"><b id="rtN">0</b> / 3</span><span id="rtDone" hidden> · 모두 마치셨습니다</span></span>
       <ul>
-        <li data-r="read"><button type="button" data-open="dlg-letter"><i aria-hidden="true">✓</i><b>이달의 건강 정보 읽기</b><span>3분</span></button></li>
-        <li data-r="routine"><button type="button" data-open="dlg-routine"><i aria-hidden="true">✓</i><b>{"하루 5분 루틴 마치기" if it.get("routine") else "이달의 루틴 따라 하기"}</b><span>5분</span></button></li>
-        <li data-r="cert"><button type="button" data-open="dlg-challenge"><i aria-hidden="true">✓</i><b>챌린지 기록 올리기</b><span>{it['ch'][0]}</span></button></li>
+        <li data-r="read"><button type="button" data-open="dlg-letter"><i aria-hidden="true">✓</i><span>건강 정보 읽기</span></button></li>
+        <li data-r="routine"><button type="button" data-open="dlg-routine"><i aria-hidden="true">✓</i><span>{"5분 루틴 마치기" if it.get("routine") else "이달의 루틴 따라 하기"}</span></button></li>
+        <li data-r="cert"><button type="button" data-open="dlg-challenge"><i aria-hidden="true">✓</i><span>챌린지 기록 올리기</span></button></li>
       </ul>
-      <p class="rt-done" id="rtDone" hidden>오늘의 웰니스를 모두 마치셨습니다. 내일 다시 뵙겠습니다.</p>
-    </div>{quiz_card}
-  </section>
-"""
+    </div>{quiz_card}"""
     return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard) + f"""
 <main class="wrap">
   <section class="cover">
@@ -613,13 +609,16 @@ def issue_page(it):
     <button type="button" class="linkbtn note-more" id="noteMore">여는 글 더 읽기</button>
   </section>
 
-  <section class="today" aria-label="오늘">
+  <div class="today-wrap">
+  <div class="td-nav" aria-hidden="true"><button type="button" id="tdPrev" tabindex="-1">‹</button><button type="button" id="tdNext" tabindex="-1">›</button></div>
+  <section class="today" id="today" aria-label="오늘">
     <div class="td" id="tdCh"><span class="lbl">My Challenge</span><span class="td-t">{it['ch'][0]}</span><b id="tdChV">–</b><div class="bar"><i id="tdChBar" style="width:0"></i></div><span id="tdChS"></span><span id="tdChR"></span><button type="button" class="linkbtn" id="tdGo">인증하러 가기</button></div>
+{ritual}
     <div class="td" id="tdGx"><span class="lbl">Next GX Class</span><span class="td-t">다음 GX 수업</span><b></b><span></span></div>
     <div class="td" id="tdTip"><span class="lbl">Today&#8217;s Tip</span><span class="td-t">오늘의 한 가지</span><b></b><span></span></div>
   </section>
+  </div>
 
-{ritual}
   <div class="sec-head"><span class="lbl">In This Issue</span><span class="hint">이번 호 차례</span></div>
   <nav class="idx" aria-label="이번 호 차례">
 {tiles}

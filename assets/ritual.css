@@ -1,23 +1,25 @@
-/* "오늘의 웰니스" (three small things to do today) and "이달의 퀴즈", between the today panel and the contents */
-.ritual{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;border:1px solid var(--rule);background:var(--white);margin-top:28px}
-.rt-list{padding:26px 28px;display:grid;gap:14px;align-content:start}
-.rt-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.rt-head h2{margin:4px 0 0;font-family:var(--f-serif);font-weight:400;font-size:20px}
-.rt-count{font-family:var(--f-geo);font-size:13px;letter-spacing:.14em;color:var(--muted)}
-.rt-count b{font-weight:400;font-size:22px;color:var(--ink);letter-spacing:0}
-.rt-list ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.rt-list li button{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.rt-list li i{width:20px;height:20px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;color:transparent;transition:background .3s,border-color .3s}
-.rt-list li b{font-weight:400;font-size:15px}
-.rt-list li span{font-size:12px;color:var(--muted)}
-.rt-list li.on i{background:#A07E4F;border-color:#A07E4F;color:#fff}
-.rt-list li.on b{color:var(--muted)}
-.rt-done{margin:0;font-size:13px;color:#8A6A3E}
-.quiz-card{appearance:none;border:0;border-left:1px solid var(--rule);background:var(--tint);padding:26px 28px;display:grid;gap:8px;align-content:center;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:background .25s}
-.quiz-card:hover{background:#ECE8E0}
-.quiz-card .qc-q{font-family:var(--f-serif);font-weight:400;font-size:19px;line-height:1.5;margin:4px 0 6px}
-.quiz-card .qc-go{font-size:13px;border-bottom:1px solid currentColor;justify-self:start;padding-bottom:2px}
-.quiz-card.done .qc-go{color:#8A6A3E}
+/* "오늘의 웰니스" and "이달의 퀴즈" are cards of the dark today row. The row is a sideways strip on every screen
+   (three cards wide on a desktop, with arrows), so more cards never make the page longer. */
+.today-wrap{position:relative}
+.today{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.today::-webkit-scrollbar{display:none}
+.today>.td{flex:0 0 33.3334%;scroll-snap-align:start;border-top:0;border-left:1px solid rgba(244,241,234,.14)}
+.today>.td:first-child{border-left:0}
+.td-nav{position:absolute;top:14px;right:14px;z-index:1;display:flex;gap:6px}
+.td-nav button{appearance:none;width:28px;height:28px;border:1px solid rgba(244,241,234,.35);border-radius:50%;background:var(--ink);color:#F4F1EA;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.td-nav button:disabled{opacity:.3;cursor:default}
+.td-rt .rt-count{font-family:var(--f-geo);letter-spacing:.1em;margin-left:6px}
+.td-rt .rt-count b{font-family:var(--f-geo);font-size:15px;line-height:1;color:#C9A46B}
+.td-rt #rtDone{color:#C9A46B}
+.td-rt ul{list-style:none;margin:2px 0 0;padding:0;border-top:1px solid rgba(244,241,234,.16)}
+.td-rt li button{width:100%;display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border:0;border-bottom:1px solid rgba(244,241,234,.16);background:none;text-align:left;cursor:pointer;color:#F4F1EA;font:inherit;font-size:14px}
+.td-rt li i{width:17px;height:17px;border:1px solid rgba(244,241,234,.55);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;color:transparent;transition:background .3s,border-color .3s}
+.td-rt li.on i{background:#A07E4F;border-color:#A07E4F;color:#fff}
+.td-rt li.on span{color:rgba(244,241,234,.55)}
+button.td-quiz{appearance:none;border:0;border-left:1px solid rgba(244,241,234,.14);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;align-items:flex-start}
+.td-quiz .qc-q{font-size:17px;line-height:1.5}
+.td-quiz .qc-go{font-size:13px;color:#F4F1EA;border-bottom:1px solid rgba(244,241,234,.7);margin-top:10px;padding:2px 0}
+.td-quiz.done .qc-go{color:#C9A46B;border-color:#C9A46B}
 
 /* the quiz popup */
 .quiz{display:grid;gap:18px;max-width:560px;margin:0 auto}
@@ -39,8 +41,8 @@
 .cert-rank{margin:6px 0 0;font-size:13px;color:#8A6A3E}
 
 @media (max-width:760px){
-  .ritual{grid-template-columns:1fr;margin-top:20px}
-  .rt-list{padding:20px}
-  .quiz-card{border-left:0;border-top:1px solid var(--rule);padding:20px}
   .quiz .qz-q{font-size:20px}
+  .today>.td{flex:0 0 82%}
+  .td-nav{display:none}
+  .wrap:has(>.cover)>.today-wrap{margin-left:0!important;margin-right:0!important}
 }
