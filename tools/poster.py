@@ -91,25 +91,53 @@ footer b{font-weight:400;color:#16181A}
 
 
 def heart_plate():
-    """Cover artwork for the heart-health issue: a fine-line heart on a dial, crossed by a pulse trace."""
+    """Cover artwork for the heart-health issue: an anatomical heart in fine line, on a dial, with a pulse trace behind it."""
     import math
+    cx, cy = 150, 150
     ticks = "".join(
-        f'<line x1="{150+math.cos(a)*r1:.1f}" y1="{168+math.sin(a)*r1:.1f}" x2="{150+math.cos(a)*126:.1f}" y2="{168+math.sin(a)*126:.1f}" stroke="{c}" stroke-width="{w}"/>'
+        f'<line x1="{cx+math.cos(a)*r1:.1f}" y1="{cy+math.sin(a)*r1:.1f}" x2="{cx+math.cos(a)*128:.1f}" y2="{cy+math.sin(a)*128:.1f}" stroke="{c}" stroke-width="{w}"/>'
         for k in range(60)
-        for a, r1, c, w in [(math.radians(k * 6 - 90), 118 if k % 5 == 0 else 122, "#A07E4F" if k % 5 == 0 else "rgba(255,255,255,.22)", 1 if k % 5 == 0 else .6)])
-    heart = "M150 232 C 78 180, 80 108, 118 108 C 136 108, 150 122, 150 138 C 150 122, 164 108, 182 108 C 220 108, 222 180, 150 232 Z"
-    ecg = "M-10 172 H70 q6 -9 12 0 h12 l5 7 l9 -58 l9 80 l6 -29 h14 q10 -16 20 0 H310"
+        for a, r1, c, w in [(math.radians(k * 6 - 90), 120 if k % 5 == 0 else 124, "#A07E4F" if k % 5 == 0 else "rgba(255,255,255,.2)", 1 if k % 5 == 0 else .6)])
+    ecg = "M-10 196 H40 q6 -8 12 0 h10 l4 6 l8 -44 l8 62 l5 -24 H310"
+    W, B, F = "rgba(255,255,255,.86)", "#C9A46B", "#171a20"
+    def tube(x, top, bot):  # a branch of the aortic arch
+        return f'<path d="M{x-5} {bot} V{top} M{x+5} {bot} V{top}" /><ellipse cx="{x}" cy="{top}" rx="5" ry="2"/>'
     return f"""<svg class="plate" viewBox="0 0 300 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><radialGradient id="pg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#2b2f38"/><stop offset=".55" stop-color="#15181e"/><stop offset="1" stop-color="#0b0d11"/></radialGradient>
-<linearGradient id="eg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".9"/><stop offset=".8" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<defs><radialGradient id="pg" cx="50%" cy="34%" r="75%"><stop offset="0" stop-color="#2b2f38"/><stop offset=".55" stop-color="#15181e"/><stop offset="1" stop-color="#0b0d11"/></radialGradient>
+<linearGradient id="eg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".55"/><stop offset=".8" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <rect width="300" height="440" fill="url(#pg)"/>
-<g fill="none"><circle cx="150" cy="168" r="134" stroke="rgba(255,255,255,.08)"/><circle cx="150" cy="168" r="100" stroke="rgba(255,255,255,.07)"/><circle cx="150" cy="168" r="160" stroke="rgba(255,255,255,.05)"/></g>
+<g fill="none"><circle cx="{cx}" cy="{cy}" r="136" stroke="rgba(255,255,255,.08)"/><circle cx="{cx}" cy="{cy}" r="104" stroke="rgba(255,255,255,.06)"/></g>
 {ticks}
-<path d="{heart}" fill="rgba(160,126,79,.10)" stroke="#A07E4F" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="{heart}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".6" transform="translate(150 168) scale(1.12) translate(-150 -168)"/>
-<path d="{ecg}" fill="none" stroke="url(#eg)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="204" cy="172" r="2.6" fill="#C9A46B"/>
-<text x="150" y="26" text-anchor="middle" font-family="Jost,sans-serif" font-size="7.5" letter-spacing="2.6" fill="rgba(255,255,255,.6)">RESTING HEART RATE · 60 – 100 BPM</text>
+<path d="{ecg}" fill="none" stroke="url(#eg)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(33 8) scale(.78)" fill="{F}" stroke="{W}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- aorta: ascending, arch with three branches, descending behind -->
+  <path d="M126 134 C 120 100, 130 68, 160 62 C 190 58, 206 78, 206 106 L206 150 L182 150 L182 110 C 182 94, 174 86, 165 87 C 155 88, 150 104, 152 130 Z"/>
+  <g>{tube(146, 48, 68)}{tube(162, 44, 63)}{tube(178, 48, 66)}</g>
+  <!-- superior vena cava -->
+  <path d="M98 140 V84 M118 134 V84"/><ellipse cx="108" cy="84" rx="10" ry="3.2"/>
+  <path d="M99 140 V86 H117 V134 Z" stroke="none"/><path d="M98 140 V84 M118 134 V84" fill="none"/>
+  <!-- pulmonary trunk crossing in front of the aorta -->
+  <path d="M134 156 C 140 132, 168 118, 206 108 L216 130 C 190 136, 176 146, 170 160 Z"/>
+  <ellipse cx="211" cy="119" rx="4.5" ry="11.5" transform="rotate(-22 211 119)"/>
+  <!-- right atrium -->
+  <path d="M118 136 C 100 118, 74 130, 76 156 C 77 172, 86 184, 98 190 L124 160 Z"/>
+  <!-- left atrial appendage -->
+  <path d="M194 140 C 212 130, 232 144, 226 166 C 222 176, 212 178, 204 172 Z"/>
+  <!-- ventricles -->
+  <path d="M106 146 C 86 162, 82 196, 98 226 C 114 254, 150 274, 178 282 C 200 264, 228 226, 226 186 C 225 164, 214 148, 198 142 C 170 132, 130 132, 106 146 Z"/>
+  <!-- coronary arteries -->
+  <g fill="none" stroke="{B}" stroke-width="1.6">
+    <path d="M168 138 C 162 180, 166 232, 176 276"/>
+    <path d="M165 168 C 180 176, 194 192, 204 214"/><path d="M165 200 C 154 210, 146 224, 142 242"/><path d="M168 232 C 180 238, 190 248, 194 258"/>
+    <path d="M112 146 C 98 170, 102 204, 122 234"/><path d="M102 184 C 118 190, 130 202, 138 218"/>
+  </g>
+  <!-- contour shading -->
+  <g fill="none" stroke="rgba(255,255,255,.26)" stroke-width=".8">
+    <path d="M214 176 C 216 212, 200 246, 182 268"/><path d="M206 168 C 208 206, 196 236, 184 254"/>
+    <path d="M96 204 C 106 230, 128 250, 152 262"/><path d="M84 150 C 82 162, 86 172, 92 178"/>
+    <path d="M136 100 C 136 84, 146 72, 160 70"/><path d="M196 96 V146"/>
+  </g>
+</g>
 </svg>"""
 
 
