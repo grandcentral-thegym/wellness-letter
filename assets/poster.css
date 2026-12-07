@@ -7,7 +7,6 @@
 .poster-mini:active img{transform:scale(.97)}
 .poster-mini span{font-size:11px;letter-spacing:.18em;color:var(--muted);border-bottom:1px solid currentColor;padding-bottom:2px}
 .poster-body{padding-top:12px;padding-bottom:12px;display:grid;gap:10px;align-content:start;justify-items:center}
-.poster-hint{display:none;text-align:center}
 /* the whole poster at once, as large as the screen allows: nothing to drag */
 .poster-view{width:fit-content;max-width:100%;border:1px solid var(--rule);background:var(--white)}
 .poster-view img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 158px)}
@@ -20,11 +19,9 @@
   .poster-mini{margin:18px 0 0}
   .poster-mini img{width:118px}
   .poster-mini span{font-size:10px}
-  .poster-hint{display:block}
   .poster-body{padding-left:6px;padding-right:6px}
 }
-/* phone held upright: the landscape poster is turned on its side so it fills the screen; turn the phone to read it */
+/* phone held upright: a tall edition of the poster fills the screen, upright */
 @media (max-width:640px) and (orientation:portrait){
-  .poster-view{--w:min(100vw - 14px,(100dvh - 196px)*.707);position:relative;width:var(--w);height:calc(var(--w)*1.4144);max-width:none;overflow:hidden}
-  .poster-view img{position:absolute;top:0;left:100%;width:calc(var(--w)*1.4144);max-width:none;max-height:none;transform:rotate(90deg);transform-origin:0 0}
+  .poster-view img{max-height:calc(100dvh - 150px)}
 }

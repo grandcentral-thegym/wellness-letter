@@ -191,10 +191,93 @@ def january():
 </div></body></html>"""
 
 
+CSS_M = """
+@page{size:540px 1150px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{width:540px;height:1150px;background:#FBFAF8;color:#16181A;font-family:"Noto Sans KR",sans-serif;font-weight:300;font-size:13px;line-height:1.65;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:540px;height:1150px;padding:20px 24px 16px;display:grid;grid-template-rows:auto 330px auto auto auto auto;gap:12px;overflow:hidden}
+.lbl{font-family:"Jost",sans-serif;font-weight:400;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#74726D}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16181A;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .gc-mark{width:15px;height:auto;color:#16181A}.brand .gc-word{width:104px;height:auto;color:#16181A}
+.mast{text-align:right;display:grid;gap:1px}
+.mast b{font-family:"Jost",sans-serif;font-weight:400;font-size:17px;letter-spacing:.34em;line-height:1.1}
+.photo{position:relative;overflow:hidden;background:#111}
+.photo svg.plate{width:100%;height:100%;display:block}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,18,.9) 0,rgba(12,14,18,.55) 46%,rgba(12,14,18,0) 70%)}
+.photo div{position:absolute;left:22px;width:250px;top:0;bottom:0;z-index:1;color:#fff;display:grid;gap:9px;align-content:center}
+.photo .lbl{color:rgba(255,255,255,.8)}
+.photo .tag{font-family:"Jost",sans-serif;font-size:20px;letter-spacing:.3em;text-transform:uppercase}
+.photo h1{margin:0;font-family:"Noto Serif KR",serif;font-weight:300;font-size:24px;line-height:1.45}
+.photo p{margin:0;font-size:12px;color:rgba(255,255,255,.9)}
+.topic>h2{margin:0 0 6px;font-family:"Noto Serif KR",serif;font-weight:400;font-size:18px;line-height:1.4}
+.it{display:grid;grid-template-columns:20px minmax(0,1fr) 132px;gap:10px;align-items:center;border-top:1px solid #DEDBD4;padding:8px 0}
+.it .n{font-family:"Jost",sans-serif;font-size:12px;color:#A07E4F;letter-spacing:.08em;align-self:start;padding-top:2px}
+.it h3{margin:0 0 2px;font-family:"Noto Serif KR",serif;font-weight:400;font-size:14.5px;line-height:1.4}
+.it p{margin:0;color:#3A3D40;font-size:12px;line-height:1.55}
+.it svg{width:100%;height:auto;display:block}
+.ch{background:#16181A;color:#F4F1EA;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ch .lbl{color:rgba(244,241,234,.6)}
+.ch .big{font-family:"Jost",sans-serif;font-weight:300;font-size:56px;line-height:1}
+.ch .big small{font-size:14px;letter-spacing:.12em;color:rgba(244,241,234,.7);margin-left:5px}
+.ch h2{margin:2px 0 4px;font-family:"Noto Serif KR",serif;font-weight:400;font-size:16px;line-height:1.35}
+.ch p{margin:0;font-size:11.5px;color:rgba(244,241,234,.82);line-height:1.55}
+.routine{display:grid;gap:6px}
+.routine .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #DEDBD4;padding-bottom:5px}
+.routine h2{margin:0;font-family:"Noto Serif KR",serif;font-weight:400;font-size:16px}
+.moves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 4px}
+.moves div{display:grid;justify-items:center;text-align:center}
+.moves svg{width:100%;max-width:58px;height:auto}
+.moves span{font-size:11px;line-height:1.3}
+.moves i{font-style:normal;font-family:"Jost",sans-serif;font-size:10px;color:#A07E4F;margin-right:4px}
+footer{border-top:1px solid #16181A;padding-top:8px;font-size:11px;color:#74726D;display:grid;gap:1px;text-align:center}
+footer b{font-weight:400;color:#16181A}
+"""
+
+
+def january_m():
+    """The same poster laid out tall, for a phone held upright."""
+    figs = "".join(f'<div>{f}<span><i>{i:02d}</i>{n}</span></div>' for i, (f, n) in enumerate(zip(art.ROUTINE_JAN, MOVES), 1))
+    plate = heart_plate().replace('viewBox="0 0 300 440"', 'viewBox="-190 -8 492 330"')
+    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>The Gym Wellness Letter · 2027년 1월호 포스터 (모바일)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
+<style>{CSS_M}</style></head><body><div class="sheet">
+<header>
+  <div class="brand">{MARK}{WORD}</div>
+  <div class="mast"><b>THE GYM</b><span class="lbl">Wellness Letter · No. 01 · January 2027</span></div>
+</header>
+<section class="photo">{plate}
+  <div><span class="lbl">This Month&#8217;s Topic</span><span class="tag">Heart Health</span>
+  <h1>새해 첫 웰니스 습관,<br>심장을 깨우는<br>움직임에서 시작합니다</h1>
+  <p>거창한 목표보다 매일의 작은 움직임이 겨울철 심혈관 건강을 지킵니다.</p></div>
+</section>
+<section class="topic">
+  <div class="it"><span class="n">01</span><div><h3>추운 겨울, 심장은 더 많은 일을 합니다</h3><p>기온이 낮아지면 혈관이 수축하고 혈압이 올라 심장의 부담이 커집니다.</p></div>{art.vessel()}</div>
+  <div class="it"><span class="n">02</span><div><h3>오래 앉아 있는 습관은 적신호</h3><p>업무 중 틈틈이 몸을 움직이는 습관이 혈액순환과 대사 건강을 지킵니다.</p></div>{art.sit_to_move()}</div>
+  <div class="it"><span class="n">03</span><div><h3>일주일 150분, 심장을 위한 유산소 운동</h3><p>WHO는 성인에게 주당 150~300분의 중강도 유산소 활동을 권장합니다.</p></div>{art.week_150()}</div>
+</section>
+<section class="ch">
+  <span class="big">50<small>KM</small></span>
+  <div><span class="lbl">January Challenge</span><h2>2027 New Year Running Challenge</h2>
+  <p>한 달간 트레드밀 누적 50km · 걷기 포함<br>기록 인증 1월 1일 ~ 25일 · 결과 발표 2월 5일</p></div>
+</section>
+<section class="routine">
+  <div class="hd"><h2>심장을 깨우는 하루 5분 순환 루틴</h2><span class="lbl">10 Moves · 30 sec</span></div>
+  <div class="moves">{figs}</div>
+</section>
+<footer>
+  <span><b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
+  <span><b>GX</b> 화 서킷 트레이닝 · 목 폼롤러 스트레칭 12:10 – 12:30 &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
+</footer>
+</div></body></html>"""
+
+
 if __name__ == "__main__":
     issue, out = sys.argv[1], pathlib.Path(sys.argv[2])
     if issue != "2027-01":
         sys.exit("Only 2027-01 is laid out so far.")
     out.mkdir(parents=True, exist_ok=True)
     (out / f"poster-{issue}.html").write_text(january(), encoding="utf8")
+    (out / f"poster-{issue}-m.html").write_text(january_m(), encoding="utf8")
     print(out / f"poster-{issue}.html")
