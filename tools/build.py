@@ -536,7 +536,7 @@ def issue_page(it):
 <dialog class="sheet" id="dlg-poster" aria-labelledby="dlg-poster-t">
   <div class="sheet-bar"><div><span class="lbl">Wellness Letter · {it['month']}</span><strong id="dlg-poster-t">{it['ko']} 한 장으로 보기</strong></div><button type="button" class="close" data-close>닫기</button></div>
   <div class="sheet-body poster-body">
-    <p class="small poster-hint">옆으로 밀어 보시거나 두 손가락으로 확대해 보실 수 있습니다.</p>
+    <p class="small poster-hint">휴대폰을 가로로 돌리면 더 크게 보입니다. 두 손가락으로 확대하실 수도 있습니다.</p>
     <div class="poster-view"><img src="../assets/poster/{it['id']}.jpg" alt="{it['ko']} 웰니스 레터 포스터: {it['theme']}" width="2246" height="1588"></div>
     <p class="poster-acts"><a class="linkbtn" href="../assets/poster/{it['id']}.pdf" target="_blank" rel="noopener">PDF로 열기</a><button type="button" class="btn ghost" data-close2>닫기</button></p>
   </div>
