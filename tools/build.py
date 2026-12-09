@@ -55,8 +55,8 @@ INTRO_JS = ('<script>(()=>{try{const m=JSON.parse(localStorage.getItem("gc-membe
 
 def head(title, depth, guard="", frame=True, intro=""):
     up = "../" * depth
-    # One layout on every screen: on a wide screen frame.js shows this same page in a phone-width column (not the admin page).
-    frame = f'\n<script src="{up}assets/frame.js"></script>' if frame else ""
+    # Wide screens use the responsive desktop layout again (the phone-width frame made the sideways rows hard to use with a mouse).
+    frame = ""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
