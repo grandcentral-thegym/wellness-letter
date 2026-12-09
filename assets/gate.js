@@ -70,7 +70,7 @@ addEventListener("DOMContentLoaded",()=>{
 </div>
 <form class="gate-card" novalidate>
 <p class="mh-name">THE GYM</p><span class="lbl">Wellness Letter · Members Only</span>
-<h1>회원 정보를 입력해 주세요</h1><p class="small">그랜드센트럴 입주사 회원을 위한 레터입니다. 처음 한 번만 입력하시면 됩니다.</p>
+<h1>웰니스 레터에 오신 것을 환영합니다</h1><p class="small">입주사와 성함을 알려 주시면 회원님의 멤버 카드를 준비해 드립니다.<br>처음 한 번이면 충분합니다.</p>
 <label class="glab">입주사<select class="inp" name="t"><option value="">입주사 선택</option></select></label>
 <label class="glab">성명<input class="inp" name="n" autocomplete="name" maxlength="30" placeholder="홍길동 / Gildong Hong"></label>
 <label class="glab">휴대폰 번호<input class="inp" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678"></label>
@@ -83,6 +83,11 @@ addEventListener("DOMContentLoaded",()=>{
 <dt>동의 거부</dt><dd>동의하지 않으실 수 있으며, 이 경우 레터 열람과 챌린지 참여가 제한됩니다.</dd>
 <dt>문의</dt><dd>The Gym 데스크 02-6411-6154</dd></dl></details>
 <button class="btn" type="submit">멤버 카드 받기</button><p class="msg err" aria-live="polite"></p>
+<dl class="g-info" aria-label="The Gym 안내">
+<div><dt>Location</dt><dd>서울 중구 세종대로 14<br>그랜드센트럴 A동 4층 The Gym</dd></div>
+<div><dt>Hours</dt><dd>평일 06:30 – 22:00<br><span>Break Time 10:00 – 11:00 · 15:00 – 16:00<br>주말 · 공휴일 휴관</span></dd></div>
+<div><dt>Contact</dt><dd><a href="tel:0264116154">02-6411-6154</a><br><span>The Gym 데스크</span></dd></div>
+</dl>
 </form>`;
   const f=g.querySelector("form");
   T.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;f.t.appendChild(o)});

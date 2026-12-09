@@ -74,3 +74,11 @@
   .gate3 .gate-card{align-self:center;max-width:440px;width:100%;padding:48px 28px}
 }
 @media (prefers-reduced-motion:reduce){.gate3 .g3-photo img{animation:none}.gate3 .g3-photo img:first-child{opacity:1}.gate3 .gate-top,.gate3 .gate-card{animation:none}}
+
+/* where The Gym is, when it is open, whom to call: under the member form */
+.g-info{margin:2px 0 0;padding:20px 0 0;border-top:1px solid var(--rule);display:grid;gap:14px;text-align:left}
+.g-info>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:baseline}
+.g-info dt{font-family:var(--f-geo);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#A07E4F}
+.g-info dd{margin:0;font-size:13px;line-height:1.7;color:var(--ink)}
+.g-info dd span{color:var(--muted);font-size:12px}
+.g-info a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
