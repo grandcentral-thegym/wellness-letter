@@ -325,7 +325,8 @@ ISSUES = []
 # ---- 2027-01
 ISSUES.append(dict(
     id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방", tag="Heart Health", poster=True,
-    hero=("tg-lane.jpg", PHOTOS["tg-lane.jpg"]), hero2=("tg-window.jpg", "tg-floor.jpg"), ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
+    hero=("tg-lane.jpg", PHOTOS["tg-lane.jpg"]), hero2=("tg-floor.jpg", "tg-weights.jpg"),  # tg-window.jpg is the poster photograph
+    ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
     cert=dict(type="sum", unit="km", goal=50, label="오늘 달린 거리 (km)", photo=True),
     h1="새해 첫 웰니스 습관,<br>심장을 깨우는 움직임에서 시작합니다",
     sub="거창한 목표보다 매일의 작은 움직임이 겨울철 심혈관 건강을 지킵니다.",

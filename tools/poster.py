@@ -49,7 +49,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;border-bo
 main{display:grid;grid-template-columns:292px minmax(0,1fr) 236px;gap:22px;min-height:0}
 .photo{position:relative;overflow:hidden;background:#111}
 .photo img,.photo svg.plate{width:100%;height:100%;object-fit:cover;display:block}
-.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,18,.1) 30%,rgba(12,14,18,.86) 100%)}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,18,.04) 24%,rgba(12,14,18,.6) 54%,rgba(12,14,18,.9) 100%)}
 .photo div{position:absolute;left:20px;right:18px;bottom:20px;z-index:1;color:#fff;display:grid;gap:8px}
 .photo .lbl{color:rgba(255,255,255,.8)}
 .photo .tag{font-family:"Jost",sans-serif;font-size:19px;letter-spacing:.3em;text-transform:uppercase}
@@ -152,7 +152,7 @@ def january():
   <div class="meta"><span class="lbl">No. 01</span><span class="lbl">January 2027</span><span class="lbl">Heart Health</span></div>
 </header>
 <main>
-  <section class="photo">{heart_plate()}
+  <section class="photo"><img src="{img_data('tg-window.jpg')}" alt="" style="object-position:80% 50%">
     <div><span class="lbl">This Month&#8217;s Topic</span><span class="tag">Heart Health</span>
     <h1>새해 첫 웰니스 습관,<br>심장을 깨우는<br>움직임에서 시작합니다</h1>
     <p>거창한 목표보다 매일의 작은 움직임이 겨울철 심혈관 건강을 지킵니다.</p></div>
