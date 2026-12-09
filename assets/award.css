@@ -1,0 +1,32 @@
+/* Opening sequence (once a day, for a member) and the completion certificate. */
+
+/* ---------- opening: the mark, a brass hairline, the issue line; then the curtain lifts ---------- */
+.intro{display:none}
+.intro-on .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:#14161A;color:#F4F1EA;cursor:pointer;animation:introOut .75s cubic-bezier(.76,0,.24,1) 2.05s forwards}
+.intro-on body{overflow:hidden}
+.in-box{display:grid;justify-items:center;gap:18px;text-align:center}
+.in-box .gc-mark{width:38px;height:auto;color:#F4F1EA;opacity:0;animation:inRise .8s cubic-bezier(.2,.8,.2,1) .15s forwards}
+.in-line{display:block;height:1px;width:0;background:linear-gradient(90deg,transparent,#C9A46B 20%,#C9A46B 80%,transparent);animation:inLine .9s cubic-bezier(.2,.8,.2,1) .55s forwards}
+.in-a{font-family:var(--f-geo);font-size:12px;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;opacity:0;animation:inText .9s ease .85s forwards}
+.in-b{font-family:var(--f-geo);font-size:10px;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#C9A46B;opacity:0;animation:inText .9s ease 1.1s forwards}
+@keyframes inRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes inLine{to{width:150px}}
+@keyframes inText{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes introOut{to{transform:translateY(-100%)}}
+
+/* ---------- certificate ---------- */
+.aw-over{position:fixed;inset:0;z-index:90;background:rgba(18,20,24,.9);display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:16px;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:awIn .35s ease}
+.aw-stage{position:relative;min-height:0;height:100%;display:grid;place-items:center}
+.aw-stage img{display:block;max-width:100%;max-height:100%;min-height:0;object-fit:contain;box-shadow:0 24px 70px rgba(0,0,0,.55);opacity:0;transform:translateY(14px) scale(.97);animation:awCard .8s cubic-bezier(.2,.8,.2,1) .95s forwards}
+/* the seal lands first, then gives way to the certificate */
+.aw-seal{position:absolute;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 36% 30%,#E9CF96,#B8903C 55%,#8A6424);color:#3A2A0E;font-family:var(--f-geo);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 5px rgba(255,255,255,.18),inset 0 0 0 7px rgba(90,62,16,.35);animation:awStamp .55s cubic-bezier(.3,1.4,.5,1) .1s both,awGone .4s ease 1s forwards}
+.aw-seal b{display:block;font-weight:500;font-size:17px;letter-spacing:.24em;padding-left:.24em}
+.aw-seal span{display:block;font-size:9px;letter-spacing:.3em;padding-left:.3em;margin-top:4px}
+.aw-acts{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.aw-acts button,.aw-acts a{appearance:none;border:1px solid #F4F1EA;background:none;color:#F4F1EA;padding:11px 24px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.aw-acts .solid{background:#C9A46B;border-color:#C9A46B;color:#16181A}
+@keyframes awIn{from{opacity:0}}
+@keyframes awStamp{from{opacity:0;transform:scale(2.4) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+@keyframes awGone{to{opacity:0;transform:scale(.9) rotate(-8deg)}}
+@keyframes awCard{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.aw-seal{display:none}.aw-stage img{animation:none;opacity:1;transform:none}}

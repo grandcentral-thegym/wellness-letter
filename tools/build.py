@@ -38,7 +38,22 @@ HOURS = "평일 06:30 – 22:00"
 BREAK = "10:00 – 11:00 / 15:00 – 16:00"
 
 
-def head(title, depth, guard="", frame=True):
+def pwa(up):
+    # "홈 화면에 추가" puts the letter on the phone like an app: its own icon and name, opened without the browser bars.
+    return (f'<meta name="theme-color" content="#14161A">\n<link rel="manifest" href="{up}manifest.webmanifest">\n'
+            f'<link rel="icon" type="image/png" sizes="192x192" href="{up}assets/icon/icon-192.png">\n<link rel="apple-touch-icon" href="{up}assets/icon/apple-touch-icon.png">\n'
+            '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="The Gym">')
+
+
+# The opening plays for a registered member, once a day, and never when a link points inside the page.
+INTRO_JS = ('<script>(()=>{try{const m=JSON.parse(localStorage.getItem("gc-member")||"null");if(!m||!m.name||location.hash)return;'
+            'if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;'
+            'const d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Seoul"});if(localStorage.getItem("gc-intro")===d)return;'
+            'localStorage.setItem("gc-intro",d);document.documentElement.classList.add("intro-on")}catch(e){}})();</script>\n')
+
+
+def head(title, depth, guard="", frame=True, intro=""):
     up = "../" * depth
     # One layout on every screen: on a wide screen frame.js shows this same page in a phone-width column (not the admin page).
     frame = f'\n<script src="{up}assets/frame.js"></script>' if frame else ""
@@ -48,6 +63,7 @@ def head(title, depth, guard="", frame=True):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+{pwa(up)}
 <title>{title}</title>{frame}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
@@ -56,10 +72,11 @@ def head(title, depth, guard="", frame=True):
 <link rel="stylesheet" href="{up}assets/gate.css">
 <link rel="stylesheet" href="{up}assets/poster.css">
 <link rel="stylesheet" href="{up}assets/ritual.css">
+<link rel="stylesheet" href="{up}assets/award.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
-<header class="top">{SVG['mark']}{SVG['word']}</header>
+{intro}<header class="top">{SVG['mark']}{SVG['word']}</header>
 """
 
 
@@ -576,6 +593,9 @@ def issue_page(it):
              'if(sessionStorage.getItem("gc-preview"))return}catch(e){}'
              f'if("{it["id"]}">now&&"{it["id"]}"!=="{ISSUES[0]["id"]}")location.replace("../")}})();</script>\n')
     guard += '<script>window.GC_CH={name:"%s",start:"%s",end:"%s"};</script>\n' % it["ch"]
+    guard += '<script>window.GC_ISSUE={id:"%s",no:"%s",month:"%s"};</script>\n' % (it["id"], it["no"], it["month"]) + INTRO_JS
+    intro = (f'<div class="intro" id="intro" aria-hidden="true"><div class="in-box">{SVG["mark"]}<span class="in-line"></span>'
+             f'<span class="in-a">The Gym · Wellness Letter</span><span class="in-b">No. {it["no"]} · {it["month"]}</span></div></div>\n')
     qz = QUIZ.get(it["id"])
     quiz_card = quiz_dlg = quizjs = ""
     if qz:
@@ -591,7 +611,7 @@ def issue_page(it):
         <li data-r="cert"><button type="button" data-open="dlg-challenge"><i aria-hidden="true">✓</i><span>챌린지 기록 올리기</span></button></li>
       </ul>
     </div>{quiz_card}"""
-    return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard) + f"""
+    return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard, intro=intro) + f"""
 <main class="wrap">
   <section class="cover">
     <img src="../assets/img/{it['hero'][0]}" alt="{it['hero'][1]}" width="1400" height="788">
@@ -635,6 +655,7 @@ def issue_page(it):
 
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 {quizjs}<script src="../assets/ritual.js"></script>
+<script src="../assets/award.js"></script>
 </body></html>
 """)
 
@@ -649,6 +670,7 @@ def index_page():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+{pwa("")}
 <title>The Gym 웰니스 레터</title>
 <script>
 (()=>{{const ids=[{ids}],d=new Date(),now=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -696,6 +718,13 @@ if __name__ == "__main__":
     (ROOT / "admin" / "index.html").write_text(admin_page(), encoding="utf8")
     (ROOT / "assets" / "gate.js").write_text(gate_js(), encoding="utf8")
     (ROOT / "index.html").write_text(index_page(), encoding="utf8")
+    (ROOT / "manifest.webmanifest").write_text(json.dumps(dict(
+        name="The Gym 웰니스 레터", short_name="The Gym", description="Grand Central The Gym 월간 웰니스 레터",
+        lang="ko", start_url="./", scope="./", display="standalone", background_color="#14161A", theme_color="#14161A",
+        icons=[dict(src="assets/icon/icon-192.png", sizes="192x192", type="image/png"),
+               dict(src="assets/icon/icon-512.png", sizes="512x512", type="image/png"),
+               dict(src="assets/icon/icon-maskable-512.png", sizes="512x512", type="image/png", purpose="maskable")]),
+        ensure_ascii=False, indent=1), encoding="utf8")
     for it in ISSUES:
         d = ROOT / it["id"]
         d.mkdir(exist_ok=True)
