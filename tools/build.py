@@ -250,11 +250,22 @@ def nextissue(next_rows, tz=None):
 DESK_TEL = "02-6411-6154"
 
 
+# The Gym, photographed on the floor (assets/img/tg-*.jpg, 1024×768)
+PHOTOS = {
+    "tg-floor.jpg": "러닝머신과 웨이트 기구가 넓게 놓인 The Gym 전경",
+    "tg-weights.jpg": "벤치와 케이블 머신이 놓인 The Gym 웨이트 존",
+    "tg-lane.jpg": "창가를 따라 러닝머신이 길게 늘어선 The Gym",
+    "tg-window.jpg": "도심이 내다보이는 창가의 러닝머신",
+    "tg-studio.jpg": "짐볼과 폼롤러가 놓인 The Gym 스트레칭 공간",
+}
+
+
 def guide():
     """Visitor information: slow-moving official photos, opening hours as a fine timeline, location and desk number."""
     pos = lambda t: round((t - 6.5) / 15.5 * 100, 2)  # position of an hour on the 06:30–22:00 line, in percent
-    slides = [("gym-floor.jpg", "매트와 웨이트 기구가 놓인 The Gym 전경"), ("gym-run.jpg", "창가에 러닝머신이 줄지어 선 The Gym"), ("gym-shower.jpg", "The Gym 샤워실")]
-    imgs = "".join(f'<img src="../assets/img/{f}" alt="{alt}" width="1042" height="587">' for f, alt in slides)
+    # photographs taken on the floor, shown one after another; the shower room is the official picture
+    slides = [(f, PHOTOS[f]) for f in ("tg-floor.jpg", "tg-lane.jpg", "tg-weights.jpg", "tg-studio.jpg")] + [("gym-shower.jpg", "The Gym 샤워실")]
+    imgs = "".join(f'<img src="../assets/img/{f}" alt="{alt}" width="1024" height="768">' for f, alt in slides)
     ticks = "".join(f'<span style="left:{pos(t)}%">{lab}</span>' for t, lab in ((6.5, "06:30"), (10, "10:00"), (11, "11:00"), (15, "15:00"), (16, "16:00"), (22, "22:00")))
     breaks = "".join(f'<i style="left:{pos(a)}%;width:{round(pos(b) - pos(a), 2)}%"></i>' for a, b in ((10, 11), (15, 16)))
     body = f"""    <div class="slides">{imgs}<span class="lbl">The Gym · Grand Central A동 4F</span></div>
@@ -313,7 +324,7 @@ ISSUES = []
 # ---- 2027-01
 ISSUES.append(dict(
     id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방", tag="Heart Health", poster=True,
-    hero=("gym-run.jpg", "창가에 러닝머신이 줄지어 선 The Gym"), ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
+    hero=("tg-lane.jpg", PHOTOS["tg-lane.jpg"]), hero2=("tg-window.jpg", "tg-floor.jpg"), ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
     cert=dict(type="sum", unit="km", goal=50, label="오늘 달린 거리 (km)", photo=True),
     h1="새해 첫 웰니스 습관,<br>심장을 깨우는 움직임에서 시작합니다",
     sub="거창한 목표보다 매일의 작은 움직임이 겨울철 심혈관 건강을 지킵니다.",
@@ -325,7 +336,7 @@ ISSUES.append(dict(
           ("주 3회 유산소 운동", "트레드밀과 실내 자전거로 가벼운 강도에서 시작해 보세요."),
           ("하루 5분 순환 루틴", "30초씩 10가지 동작, 타이머와 함께 따라 하실 수 있습니다."),
           ("업무 중 틈틈이 움직이기", "오래 앉아 계셨다면 잠시 일어나 몸을 움직여 주세요.")],
-    prizes=[("누적 거리 상위", "해비치 어메니티 (바디로션)", "누적 거리 1~3위, 3명"),
+    prizes=[("누적 거리 상위", "해비치 어메니티", "누적 거리 1~3위, 3명"),
             ("완주자 추첨", "그린라운지 아메리카노 쿠폰", "50km 완주자 중 5명 · The Gym 명함 쿠폰으로 발급해 드립니다."),
             ("결과 발표", "2월 5일", "2월호 웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다.")],
     tiles=[("letter", "Wellness Insight", "겨울철 심혈관 건강,<br>매일의 움직임이 지킵니다", "이달의 건강 정보"),
@@ -384,7 +395,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">인증 사진 예시</h3>\n    ' + art.fig(art.treadmill_screen())
               + "\n" + cert()
               + '\n    <h3 class="sub-h">시상</h3>\n'
-              + dl([("누적 거리 상위", "해비치 어메니티 (바디로션)", "누적 거리 1~3위, 3명"),
+              + dl([("누적 거리 상위", "해비치 어메니티", "누적 거리 1~3위, 3명"),
                     ("완주자 추첨", "그린라운지 아메리카노 쿠폰", "50km 완주자 중 5명 · The Gym 명함 쿠폰으로 발급해 드립니다.")])),
         gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         nextissue([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
@@ -397,7 +408,7 @@ ISSUES.append(dict(
 # ---- 2027-02
 ISSUES.append(dict(
     id="2027-02", no="02", month="February 2027", ko="2월호", theme="과일", tag="Smart Fruit", icons=dict(letter="apple", routine="meal", challenge="scale"),
-    hero=("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), ch=("2월 체지방 감량 챌린지", "2027-02-01", "2027-02-28"),
+    hero=("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), hero2=("tg-weights.jpg", "tg-floor.jpg"), ch=("2월 체지방 감량 챌린지", "2027-02-01", "2027-02-28"),
     cert=dict(type="pair", unit="kg", goal=2, label="체지방량 (kg)", photo=True),
     h1="과일은<br>건강식품일까요?",
     sub="무엇을 먹느냐보다, 언제 · 얼마나 · 어떻게 먹느냐가 중요합니다.",
@@ -474,7 +485,7 @@ ISSUES.append(dict(
 # ---- 2027-03
 ISSUES.append(dict(
     id="2027-03", no="03", month="March 2027", ko="3월호", theme="유연성", tag="Flexibility", icons=dict(letter="stretch", routine="pose", challenge="ruler"),
-    hero=("gym-floor.jpg", "매트와 운동 기구가 놓인 The Gym 전경"), ch=("3월 유연성 챌린지", "2027-03-01", "2027-03-31"),
+    hero=("tg-studio.jpg", PHOTOS["tg-studio.jpg"]), hero2=("tg-weights.jpg", "tg-lane.jpg"), ch=("3월 유연성 챌린지", "2027-03-01", "2027-03-31"),
     cert=dict(type="count", unit="회", goal=8, label="", photo=False),
     h1="유연성, 타고나는 것이 아니라<br>만들어집니다",
     sub="겨우내 굳은 몸을 깨우고, 일상과 운동에 필요한 유연성을 기르는 3월 웰니스 프로젝트",
@@ -611,10 +622,12 @@ def issue_page(it):
         <li data-r="cert"><button type="button" data-open="dlg-challenge"><i aria-hidden="true">✓</i><span>챌린지 기록 올리기</span></button></li>
       </ul>
     </div>{quiz_card}"""
+    # the cover moves through two more photographs of the floor, each fading in over the first
+    hero2 = "".join(f'<img class="cv-x" style="--i:{i}" src="../assets/img/{f}" alt="" width="1024" height="768">' for i, f in enumerate(it.get("hero2", ()), 1))
     return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard, intro=intro) + f"""
 <main class="wrap">
   <section class="cover">
-    <img src="../assets/img/{it['hero'][0]}" alt="{it['hero'][1]}" width="1400" height="788">
+    <img src="../assets/img/{it['hero'][0]}" alt="{it['hero'][1]}" width="1400" height="788">{hero2}
     <div class="cover-txt">
       <span class="lbl">The Gym · Wellness Letter · No. {it['no']} · {it['month']}</span>
       <span class="cover-tag">{it['tag']}</span>
