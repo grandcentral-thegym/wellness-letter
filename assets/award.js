@@ -10,7 +10,7 @@ const intro=$("#intro"),root=document.documentElement;
 if(intro&&root.classList.contains("intro-on")){
   const off=()=>root.classList.remove("intro-on");
   intro.addEventListener("animationend",e=>{if(e.animationName==="introOut")off()});
-  intro.addEventListener("click",off);setTimeout(off,3600);
+  intro.addEventListener("click",off);setTimeout(off,4600);
 }
 
 /* ---------- certificate ---------- */
@@ -96,6 +96,6 @@ document.addEventListener("gc-status",()=>{
   let seen=false;try{seen=!!localStorage.getItem(SEEN)}catch(e){}
   if(seen)return;
   try{localStorage.setItem(SEEN,"1")}catch(e){}
-  setTimeout(show,root.classList.contains("intro-on")?3000:500);
+  setTimeout(show,root.classList.contains("intro-on")?4000:500);
 });
 })();
