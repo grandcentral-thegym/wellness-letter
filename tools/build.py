@@ -113,6 +113,7 @@ ICONS = {
     "calendar": '<rect x="4.5" y="5.5" width="15" height="14" rx="1.5"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14h2.5M13.5 14H15"/>',
     "dumbbell": '<path d="M4 9.5v5M7 7.5v9M17 7.5v9M20 9.5v5M7 12h10"/>',
     "next": '<circle cx="12" cy="12" r="8.5"/><path d="M10.5 8.5 14 12l-3.5 3.5"/>',
+    "camera": '<path d="M4.5 8.5h3l1.4-2.2h6.2l1.4 2.2h3v10h-15z"/><circle cx="12" cy="13.2" r="3.2"/>',
     "pin": '<path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
 }
 TILE_ICON = {"letter": "heart", "routine": "timer", "challenge": "flag", "results": "trophy", "gx": "calendar", "pt": "dumbbell", "next": "next", "info": "pin"}
@@ -570,10 +571,14 @@ def issue_page(it):
     tiles = "\n".join(
         f'    <button type="button" data-open="dlg-{k}"><span class="ti">{_ic(ICONS[it.get("icons", {}).get(k, TILE_ICON[k])])}</span><span class="no">{i:02d}</span><span class="lbl">{lbl}</span><b>{t.replace("<br>", " <br>")}</b><span class="d">{d}</span></button>'
         for i, (k, lbl, t, d) in enumerate(it["tiles"], 1))
+    # A shortcut straight to the proof form, placed where the grid of four has an empty cell (it adds no row on a wide screen).
+    if it.get("cert") and len(it["tiles"]) % 4:
+        tiles += (f'\n    <button type="button" class="idx-cert" id="idxCert"><span class="ti">{_ic(ICONS["camera"])}</span><span class="no">{len(it["tiles"]) + 1:02d}</span>'
+                  '<span class="lbl">Quick Certify</span><b>챌린지 인증하기</b><span class="d">오늘의 기록 바로 올리기</span></button>')
     # One-page poster of the issue (assets/poster/<id>.jpg, made with tools/poster.py): a button on the front page opens it.
     poster_btn = poster_dlg = ""
     if it.get("poster"):
-        poster_btn = f'    <button type="button" class="poster-mini" data-open="dlg-poster" data-zoom aria-label="{it["ko"]} 포스터 크게 보기"><img src="../assets/poster/{it["id"]}-s.jpg" alt="" width="560" height="396"><span>레터 보기</span></button>\n'
+        poster_btn = f'    <button type="button" class="poster-mini" data-open="dlg-poster" data-zoom aria-label="{it["ko"]} 포스터 크게 보기"><img src="../assets/poster/{it["id"]}-s.jpg" alt="" width="560" height="396"><span class="pm-tap" aria-hidden="true"><svg viewBox="0 0 46 30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 26C30 27 14 23 9 6"/><path d="M3.5 12.5 8.6 5l6.6 5.6"/></svg><i>tap</i></span></button>\n'
         poster_dlg = f"""
 <dialog class="sheet" id="dlg-poster" aria-labelledby="dlg-poster-t">
   <div class="sheet-bar"><div><span class="lbl">Wellness Letter · {it['month']}</span><strong id="dlg-poster-t">{it['ko']} 한 장으로 보기</strong></div><button type="button" class="close" data-close>닫기</button></div>

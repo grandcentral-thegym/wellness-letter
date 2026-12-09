@@ -49,5 +49,8 @@ function drawCh(){
 }
 document.addEventListener("gc-status",drawCh);drawCh();
 const go=$("#tdGo");
-if(go)go.addEventListener("click",()=>{if(window.GC_achieved&&window.GC_achieved()&&window.GC_showAward)return window.GC_showAward();openSheet("dlg-challenge");setTimeout(()=>{const c=document.getElementById("cert");if(c&&window.GC_reveal)window.GC_reveal(c)},350)});
+/* straight to the proof form inside the challenge page */
+const toCert=()=>{openSheet("dlg-challenge");setTimeout(()=>{const c=document.getElementById("cert");if(c&&window.GC_reveal)window.GC_reveal(c)},350)};
+if(go)go.addEventListener("click",()=>{if(window.GC_achieved&&window.GC_achieved()&&window.GC_showAward)return window.GC_showAward();toCert()});
+const ic=$("#idxCert");if(ic)ic.addEventListener("click",toCert);
 })();
