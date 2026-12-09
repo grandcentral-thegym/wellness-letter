@@ -2,7 +2,7 @@
    First visit: a full-screen building photo with a line about right now (greeting, opening status, challenge countdown),
    then tenant · name · mobile number · privacy consent, then a member card is issued.
    The details are kept on the device and sent to the "회원" tab of the Google Sheet (apps_script/Code.gs). */
-window.TENANTS=["락앤락","밀러코리아","발렌티노코리아","법무법인(유한)지평","비아트리스","서민금융진흥원","엔카닷컴","웅진프리드라이프","절강화유코발트","포스코인터내셔널","피에스에셋","피유코어","한화라이프랩","현대오일터미널","현대캐피탈","BCG","CJ바이오사이언스","CJ웰케어","MUFG","PetroChina International","THE SG"];
+window.TENANTS=["락앤락","밀러코리아","발렌티노코리아","법무법인(유)지평","비아트리스","서민금융진흥원","엔카닷컴","웅진프리드라이프","절강화유코발트","포스코인터내셔널","피에스에셋","피유코어","한화라이프랩","현대오일터미널","현대캐피탈","BCG","CJ바이오사이언스","CJ웰케어","MUFG","PetroChina International","THE SG"];
 (()=>{const T=window.TENANTS,MK="gc-member",API="https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3d-OVjgv7ycw5v8mobBYGNW6bCf487Lx1edkKAWeog/exec",IMG=f=>new URL("img/"+f,SRC).href,SRC=document.currentScript.src;
 if(!T.length)return;
 let m=null;try{m=JSON.parse(localStorage.getItem(MK)||"null")}catch(e){}

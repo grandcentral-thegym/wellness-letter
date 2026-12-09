@@ -24,7 +24,7 @@ CERT_URL = "https://script.google.com/macros/s/AKfycbxeKfHDAIoo0a49p4iZNRDnjm9G3
 # The list is shown 가나다 first, then ABC. Leave TENANTS empty to switch the gate off.
 TENANTS = [
     "피에스에셋", "웅진프리드라이프", "MUFG", "CJ바이오사이언스", "비아트리스", "PetroChina International", "CJ웰케어",
-    "법무법인(유한)지평", "서민금융진흥원", "락앤락", "포스코인터내셔널", "THE SG", "절강화유코발트", "현대오일터미널",
+    "법무법인(유)지평", "서민금융진흥원", "락앤락", "포스코인터내셔널", "THE SG", "절강화유코발트", "현대오일터미널",
     "현대캐피탈", "BCG", "밀러코리아", "피유코어", "발렌티노코리아", "한화라이프랩", "엔카닷컴",
 ]
 
@@ -38,15 +38,17 @@ HOURS = "평일 06:30 – 22:00"
 BREAK = "10:00 – 11:00 / 15:00 – 16:00"
 
 
-def head(title, depth, guard=""):
+def head(title, depth, guard="", frame=True):
     up = "../" * depth
+    # One layout on every screen: on a wide screen frame.js shows this same page in a phone-width column (not the admin page).
+    frame = f'\n<script src="{up}assets/frame.js"></script>' if frame else ""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>{title}</title>
+<title>{title}</title>{frame}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="{up}assets/letter.css">
@@ -667,7 +669,7 @@ def gate_js():
 
 def admin_page():
     """Operator view at /admin/. Not linked from the letter. The password is checked by the sheet script, never here."""
-    return (head("The Gym 웰니스 레터 · 관리자", 1).replace('<script src="../assets/gate.js"></script>\n', "") + f"""
+    return (head("The Gym 웰니스 레터 · 관리자", 1, frame=False).replace('<script src="../assets/gate.js"></script>\n', "") + f"""
 <main class="wrap adm">
   <div class="sec-head" style="margin-top:8px"><span class="lbl">Operator View</span><span class="hint">관리자 전용</span></div>
   <form class="panel" id="aLogin">

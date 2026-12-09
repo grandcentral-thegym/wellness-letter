@@ -5,6 +5,12 @@ const pad=n=>String(n).padStart(2,"0");
 /* ---------- popups ---------- */
 function openSheet(id){const d=document.getElementById(id);if(!d)return;$$("dialog[open]").forEach(x=>{if(x!==d)x.close()});if(!d.open)d.showModal();document.documentElement.classList.add("locked");d.querySelector(".sheet-body").scrollTop=0;const pg=d.querySelector(".page");if(pg&&pg._pagerReset)pg._pagerReset()}
 $$("[data-open]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.open)));
+/* shown in the phone-width column on a wide screen (assets/frame.js): the landscape poster is handed to the outer page, which shows it large */
+if(window.top!==window.self)document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-zoom]"),d=b&&document.getElementById(b.dataset.open),i=d&&d.querySelector(".poster-view img");
+  if(!i)return;e.stopPropagation();e.preventDefault();
+  try{window.parent.postMessage({gcPoster:i.src,alt:i.alt},location.origin)}catch(err){}
+},true);
 /* a miniature that enlarges into its popup (the issue poster) */
 $$("[data-zoom]").forEach(b=>b.addEventListener("click",()=>{
   const d=document.getElementById(b.dataset.open),v=d&&d.querySelector(".poster-view"),i=b.querySelector("img");
