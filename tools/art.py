@@ -65,15 +65,108 @@ GROUND = pl([(14, 101), (86, 101)], MUT, 1)
 PAPER = "#FBFAF8"
 
 
-def body(pts, w):
-    """A solid body part of a pictogram: a thick stroke with round ends."""
-    return pl(pts, INK, w)
+def _cap(p1, r1, p2, r2, color=INK):
+    """A tapered limb segment: a round joint at each end and the flesh between them."""
+    (x1, y1), (x2, y2) = p1, p2
+    d = math.hypot(x2 - x1, y2 - y1) or 1e-6
+    nx, ny = -(y2 - y1) / d, (x2 - x1) / d
+    f = lambda v: round(v, 2)
+    quad = f"M{f(x1 + nx * r1)} {f(y1 + ny * r1)} L{f(x2 + nx * r2)} {f(y2 + ny * r2)} L{f(x2 - nx * r2)} {f(y2 - ny * r2)} L{f(x1 - nx * r1)} {f(y1 - ny * r1)}Z"
+    return (f'<path d="{quad}" fill="{color}" stroke="none"/><circle cx="{f(x1)}" cy="{f(y1)}" r="{r1}" fill="{color}" stroke="none"/>'
+            f'<circle cx="{f(x2)}" cy="{f(y2)}" r="{r2}" fill="{color}" stroke="none"/>')
 
 
-def person(head, torso, limbs, r=7.2, tw=10.5, lw=7.6):
-    """Pictogram person: solid torso and limbs, and a round head set off from the body by a sliver of paper."""
-    return (body(torso, tw) + "".join(body(l, lw) for l in limbs)
-            + f'<circle cx="{head[0]}" cy="{head[1] - 2.5}" r="{r}" fill="{INK}" stroke="{PAPER}" stroke-width="2.4"/>')
+def _chain(pts, radii, color=INK, grow=0.0):
+    return "".join(_cap(pts[i], radii[i] + grow, pts[i + 1], radii[i + 1] + grow, color) for i in range(len(pts) - 1))
+
+
+def _lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def _dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def person(head, torso, limbs, r=7.2, tw=None, lw=None):
+    """A figure at another size (r is the old head radius, 7.2 = full size): drawn at full size and scaled."""
+    k = r / 7.2
+    if abs(k - 1) < 1e-9:
+        return _person(head, torso, limbs)
+    sc = lambda p: (p[0] / k, p[1] / k)
+    return f'<g transform="scale({round(k, 4)})">' + _person((head[0] / k, head[1] / k + 2.5 - 2.5 / k), [sc(p) for p in torso], [[sc(p) for p in l] for l in limbs]) + "</g>"
+
+
+def _person(head, torso, limbs):
+    """A figure with human proportions, built from the same joint points as a stick figure:
+    a small head on a neck, shoulders wider than the waist, limbs that taper to wrist and ankle, hands and feet.
+    Arms in front of the body are set off from it by a sliver of paper."""
+    hc = (head[0], head[1] - 2.5)
+    sh, hip = (torso[0], torso[-1]) if _dist(torso[0], hc) <= _dist(torso[-1], hc) else (torso[-1], torso[0])
+    tl = _dist(sh, hip) or 1e-6
+    ux, uy = (hip[0] - sh[0]) / tl, (hip[1] - sh[1]) / tl        # down the spine
+    px, py = -uy, ux                                             # across the shoulders
+    arms, legs = [], []
+    for l in limbs:
+        l = list(l)
+        if min(_dist(l[-1], sh), _dist(l[-1], hip)) < min(_dist(l[0], sh), _dist(l[0], hip)):
+            l.reverse()                                          # always from the body outwards
+        (arms if _dist(l[0], sh) < _dist(l[0], hip) else legs).append(l)
+    front = len(arms) == 2 and len(legs) == 2                    # seen from the front: shoulders and hips have width
+    chest = (sh[0] + ux * 4.5, sh[1] + uy * 4.5)
+    out = ""
+    # legs
+    leg_svg = ""
+    for i, l in enumerate(legs):
+        foot = None
+        if len(l) >= 3 and _dist(l[-1], l[-2]) <= 12.5:
+            foot, l = (l[-2], l[-1]), l[:-1]
+        if front:
+            side = (l[1][0] - hip[0]) * px + (l[1][1] - hip[1]) * py
+            side = (1 if side > 0 else -1) if abs(side) > 0.5 else (-1 if i == 0 else 1)
+            l[0] = (hip[0] + px * 3.5 * side, hip[1] + py * 3.5 * side)
+        if len(l) == 2:
+            l = [l[0], _lerp(l[0], l[1], 0.5), l[1]]
+        radii = [5.2] + [3.9] * (len(l) - 2) + [2.8]
+        leg_svg += _chain(l, radii)
+        ankle, knee = l[-1], l[-2]
+        if foot is None:
+            dx, dy = ankle[0] - knee[0], ankle[1] - knee[1]
+            if abs(dy) > abs(dx) and ankle[1] > 84:              # a standing foot, flat on the floor
+                s = ankle[0] - hip[0]
+                if abs(s) <= 2:
+                    s = hc[0] - hip[0] if abs(hc[0] - hip[0]) > 4 else (-1 if i == 0 else 1)
+                foot = (ankle, (ankle[0] + (6.2 if s > 0 else -6.2), ankle[1] + 0.6))
+        if foot:
+            a, b = foot
+            d = _dist(a, b) or 1e-6
+            b = (a[0] + (b[0] - a[0]) / d * max(d, 6.2), a[1] + (b[1] - a[1]) / d * max(d, 6.2))
+            leg_svg += _cap(a, 2.7, b, 2.1)
+    out += leg_svg
+    # torso: chest wider than the waist, shoulders across the top when seen from the front
+    out += _cap(chest, 7.4 if front else 6.6, hip, 5.9 if front else 5.6)
+    if front:
+        out += _cap((chest[0] - px * 6.4, chest[1] - py * 6.4 - 1.2), 3.7, (chest[0] + px * 6.4, chest[1] + py * 6.4 - 1.2), 3.7)
+    out += _cap(sh, 3.0, hc, 2.6)                                 # neck
+    # arms
+    for i, l in enumerate(arms):
+        if front:
+            side = (l[1][0] - sh[0]) * px + (l[1][1] - sh[1]) * py
+            side = (1 if side > 0 else -1) if abs(side) > 0.5 else (-1 if i == 0 else 1)
+            l[0] = (chest[0] + px * 8.2 * side, chest[1] + py * 8.2 * side - 1.2)
+        else:
+            l[0] = chest
+        if len(l) == 2:
+            l = [l[0], _lerp(l[0], l[1], 0.5), l[1]]
+        radii = [3.6] + [3.0] * (len(l) - 2) + [2.3]
+        d = _dist(l[-1], l[-2]) or 1e-6
+        hand = (l[-1][0] + (l[-1][0] - l[-2][0]) / d * 2.4, l[-1][1] + (l[-1][1] - l[-2][1]) / d * 2.4)
+        halo = [_lerp(l[0], l[1], 0.55)] + l[1:]
+        out += _chain(halo, [3.2] + radii[1:], PAPER, 1.0) + f'<circle cx="{round(hand[0], 2)}" cy="{round(hand[1], 2)}" r="3.8" fill="{PAPER}" stroke="none"/>'
+        out += _chain(l, radii) + f'<circle cx="{round(hand[0], 2)}" cy="{round(hand[1], 2)}" r="2.8" fill="{INK}" stroke="none"/>'
+    # head, a little taller than wide
+    out += f'<ellipse cx="{hc[0]}" cy="{hc[1]}" rx="5.5" ry="6.3" fill="{INK}" stroke="{PAPER}" stroke-width="0.9"/>'
+    return out
 
 
 def man(head, *limbs, extra="", label="", ground=True):
@@ -83,12 +176,12 @@ def man(head, *limbs, extra="", label="", ground=True):
 
 # ------------------------------------------------------------------ January: 5-minute circulation routine
 ROUTINE_JAN = [
-    man((50, 16), [(50, 24), (50, 58)], [(50, 32), (41, 44), (45, 55)], [(50, 32), (59, 43), (65, 36)],
+    man((50, 16), [(50, 24), (50, 58)], [(50, 32), (37, 45), (41, 57)], [(50, 32), (62, 44), (67, 35)],
         [(50, 58), (45, 78), (45, 100)], [(50, 58), (60, 72), (55, 88)],
         extra=arrow(72, 92, 72, 78) + arrow(30, 50, 30, 62), label="제자리 걷기"),
     man((50, 16), [(50, 24), (50, 58)], [(50, 32), (39, 46), (39, 58)], [(50, 32), (61, 46), (61, 58)],
         [(50, 58), (45, 100)], [(50, 58), (55, 100)],
-        extra=arc(34, 32, 9, 200, -60) + arc(66, 32, 9, -20, 240), label="어깨 돌리기"),
+        extra=arc(28, 30, 8, 200, -60) + arc(72, 30, 8, -20, 240), label="어깨 돌리기"),
     man((50, 16), [(50, 24), (50, 58)], [(50, 33), (22, 33)], [(50, 33), (78, 33)],
         [(50, 58), (45, 100)], [(50, 58), (55, 100)],
         extra=arrow(30, 22, 16, 22) + arrow(70, 22, 84, 22), label="가슴 열기"),
