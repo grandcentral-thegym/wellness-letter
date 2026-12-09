@@ -40,3 +40,37 @@
   .gate2 .gate-card{border-top:0;border-left:1px solid var(--rule);padding:8px 0 8px 56px}
 }
 @media (prefers-reduced-motion:reduce){.gate2 .g2-gal img{animation:none}.gate2 .gate-top,.gate2 .gate-card{animation:none}}
+
+/* ---------- Entry screen, third layout (.gate3): the floor photographs fill the top (the left half on a wide screen),
+   the name and the greeting sit on them, and the member form follows on paper. ---------- */
+.gate.gate3{display:block;background:var(--paper);padding:0;grid-template-rows:none}
+.gate3 .g3-photo{position:relative;height:min(50dvh,440px);min-height:290px;overflow:hidden;background:#14161A;color:#fff}
+.gate3 .g3-photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;opacity:0;animation:g3x 28s linear infinite}
+.gate3 .g3-photo img:nth-child(2){animation-delay:7s}.gate3 .g3-photo img:nth-child(3){animation-delay:14s}.gate3 .g3-photo img:nth-child(4){animation-delay:21s}
+@keyframes g3x{0%{opacity:0;transform:scale(1.02)}4%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1.1)}100%{opacity:0;transform:scale(1.1)}}
+.gate3 .g3-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,18,.62) 0%,rgba(12,14,18,.12) 34%,rgba(12,14,18,.22) 56%,rgba(12,14,18,.9) 100%)}
+.gate3 .g3-head{position:absolute;top:0;left:0;right:0;z-index:1;padding:22px 24px 0;display:grid;justify-items:center;gap:6px;text-align:center}
+.gate3 .g3-gc{font-family:var(--f-geo);font-size:10px;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.gate3 .g3-head b{font-family:var(--f-geo);font-weight:400;font-size:26px;letter-spacing:.36em;padding-left:.36em;line-height:1.15}
+.gate3 .g3-head b::after{content:"";display:block;width:28px;height:1px;background:#C9A46B;margin:10px auto 4px}
+.gate3 .g3-head .lbl{color:rgba(255,255,255,.82)}
+.gate3 .gate-top{position:absolute;left:0;right:0;bottom:0;top:auto;z-index:1;align-self:auto;padding:0 24px 22px;margin:0;max-width:none;width:auto;background:none;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.55);display:grid;gap:3px;text-align:left;animation:gfade 1s .2s both}
+.gate3 .gate-top>*{max-width:none;margin-left:0;margin-right:0}
+.gate3 .gt-hello{margin:0 0 4px;font-family:var(--f-serif);font-weight:300;font-size:23px;line-height:1.45;color:#fff}
+.gate3 .gt-line{margin:0;font-size:13px;color:rgba(255,255,255,.9)}
+.gate3 .gate-card{max-width:460px;margin:0 auto;padding:26px 24px calc(34px + env(safe-area-inset-bottom,0px));background:none;animation:gfade 1s .35s both}
+.gate3 .gate-card>.mh-name,.gate3 .gate-card>.lbl:first-of-type{display:none}
+.gate3 .gate-card.issued>.lbl:first-of-type{display:block}
+.gate3 .gate-card h1{margin:0;font-size:20px}
+@media (min-width:900px){
+  .gate.gate3{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .gate3 .g3-photo{height:100dvh;min-height:0;position:sticky;top:0}
+  .gate3 .g3-head{justify-items:start;text-align:left;padding:46px 52px 0}
+  .gate3 .g3-head b{font-size:34px}
+  .gate3 .g3-head b::after{margin-left:0}
+  .gate3 .gate-top{padding:0 52px 50px}
+  .gate3 .gt-hello{font-size:32px}
+  .gate3 .gt-line{font-size:14px}
+  .gate3 .gate-card{align-self:center;max-width:440px;width:100%;padding:48px 28px}
+}
+@media (prefers-reduced-motion:reduce){.gate3 .g3-photo img{animation:none}.gate3 .g3-photo img:first-child{opacity:1}.gate3 .gate-top,.gate3 .gate-card{animation:none}}

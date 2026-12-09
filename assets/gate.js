@@ -44,7 +44,7 @@ window.GC_nowLine=nowLine;
 if(m&&T.includes(m.tenant)&&m.name&&m.phone&&m.agreedAt){
   /* registration did not reach the sheet last time: try again quietly. If the number turns out to belong to another member, sign out. */
   if(!m.sent&&API)send().then(j=>{if(j&&j.code==="taken"){try{localStorage.removeItem(MK);localStorage.removeItem("gc-me")}catch(e){}location.reload()}}).catch(()=>{});
-  const logout=()=>{try{localStorage.removeItem(MK);localStorage.removeItem("gc-me")}catch(e){}location.reload()};
+  const logout=()=>{try{localStorage.removeItem(MK);localStorage.removeItem("gc-me");localStorage.removeItem("gc-intro")}catch(e){}location.reload()};
   /* the member card opens from the greeting on the front page (assets/home.js) */
   window.GC_showCard=()=>{
     const o=document.createElement("div");o.className="mc-over";
@@ -61,15 +61,11 @@ if(m&&T.includes(m.tenant)&&m.name&&m.phone&&m.agreedAt){
 m=null;
 document.documentElement.classList.add("gated");
 addEventListener("DOMContentLoaded",()=>{
-  /* a small framed gallery instead of one stretched photo: every picture is shown below its own size, so it stays sharp */
-  const L=nowLine(),g=document.createElement("div");g.className="gate gate2";
-  g.innerHTML=`<div class="g2-wrap"><div class="g2-side">
-<header class="g2-head"><span class="g2-gc">Grand Central</span><b>THE GYM</b><span class="lbl">Monthly Wellness Letter</span></header>
-<div class="g2-gal" aria-label="그랜드센트럴과 The Gym 사진">
-  <figure class="a"><img src="${IMG("tower.jpg")}" alt="해 질 녘 창마다 불이 켜진 그랜드센트럴 타워"></figure>
-  <figure class="b"><img src="${IMG("gym-run.jpg")}" alt="창가에 러닝머신이 줄지어 선 The Gym"><img src="${IMG("lounge.jpg")}" alt="창가에 의자가 놓인 그린라운지"></figure>
-  <figure class="c"><img src="${IMG("gym-floor.jpg")}" alt="매트와 운동 기구가 놓인 The Gym 전경"><img src="${IMG("entrance.jpg")}" alt="그랜드센트럴 정문"></figure>
-</div>
+  /* photographs taken on the floor, one after another, with the name and the greeting set over them; the member form follows */
+  const L=nowLine(),g=document.createElement("div");g.className="gate gate3";
+  g.innerHTML=`<div class="g3-photo">
+<img src="${IMG("tg-lane.jpg")}" alt="창가를 따라 러닝머신이 길게 늘어선 The Gym"><img src="${IMG("tg-weights.jpg")}" alt="" loading="lazy"><img src="${IMG("tg-window.jpg")}" alt="" loading="lazy"><img src="${IMG("tg-floor.jpg")}" alt="" loading="lazy">
+<header class="g3-head"><span class="g3-gc">Grand Central</span><b>THE GYM</b><span class="lbl">Monthly Wellness Letter</span></header>
 <div class="gate-top"><p class="gt-hello">${L.hello}</p><p class="gt-line">${L.open}</p>${L.ch?`<p class="gt-line">${esc(L.ch)}</p>`:""}</div>
 </div>
 <form class="gate-card" novalidate>
@@ -87,7 +83,7 @@ addEventListener("DOMContentLoaded",()=>{
 <dt>동의 거부</dt><dd>동의하지 않으실 수 있으며, 이 경우 레터 열람과 챌린지 참여가 제한됩니다.</dd>
 <dt>문의</dt><dd>The Gym 데스크 02-6411-6154</dd></dl></details>
 <button class="btn" type="submit">멤버 카드 받기</button><p class="msg err" aria-live="polite"></p>
-</form></div>`;
+</form>`;
   const f=g.querySelector("form");
   T.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;f.t.appendChild(o)});
   document.body.appendChild(g);
@@ -114,5 +110,6 @@ addEventListener("DOMContentLoaded",()=>{
     f.innerHTML=`<span class="lbl">Welcome</span><h1>${esc(m.name)} 님, 환영합니다</h1>`+cardHTML()+
       `<p class="small">멤버 카드가 발급되었습니다. 레터 첫 화면에서 성함을 누르면 다시 보실 수 있습니다.</p><button class="btn" type="button" id="gGo">레터 보기</button>`;
     g.scrollTo({top:g.scrollHeight});
-    f.querySelector("#gGo").addEventListener("click",()=>location.reload())});
+    /* the opening plays on the way in, even if it was already seen today */
+    f.querySelector("#gGo").addEventListener("click",()=>{try{localStorage.removeItem("gc-intro")}catch(e){}location.reload()})});
 });})();
