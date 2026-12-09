@@ -18,7 +18,7 @@ const more=$("#noteMore");if(more)more.addEventListener("click",()=>{
   more.textContent=open?"여는 글 접기":"여는 글 더 읽기";more.setAttribute("aria-expanded",open);
   if(!open)box.scrollIntoView({block:"nearest",behavior:"smooth"}); /* folding returns to the start of the note */
 });
-const home=$("#tabHome");if(home)home.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+const home=$("#tabHome");if(home)home.addEventListener("click",()=>{if(window.GC_deck)window.GC_deck(0);scrollTo({top:0,behavior:"smooth"})});
 
 /* tip of the day: one of this issue's tips, changing daily */
 const tips=window.GC_TIPS||[],tip=$("#tdTip");

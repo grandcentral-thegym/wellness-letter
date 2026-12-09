@@ -73,6 +73,7 @@ def head(title, depth, guard="", frame=True, intro=""):
 <link rel="stylesheet" href="{up}assets/poster.css">
 <link rel="stylesheet" href="{up}assets/ritual.css">
 <link rel="stylesheet" href="{up}assets/award.css">
+<link rel="stylesheet" href="{up}assets/deck.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
@@ -631,7 +632,11 @@ def issue_page(it):
     # the cover moves through two more photographs of the floor, each fading in over the first
     hero2 = "".join(f'<img class="cv-x" style="--i:{i}" src="../assets/img/{f}" alt="" width="1024" height="768">' for i, f in enumerate(it.get("hero2", ()), 1))
     return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard, intro=intro) + f"""
-<main class="wrap">
+<main class="wrap deck">
+  <!-- The front page is read sideways: four pages in a row, moved with a swipe, the arrows, the tabs or the arrow keys. -->
+  <div class="dk-nav" id="dkNav"><button type="button" class="dk-prev" aria-label="이전 장">‹</button><div class="dk-tabs" role="tablist"><button type="button" role="tab">표지</button><button type="button" role="tab">여는 글 · 오늘</button><button type="button" role="tab">차례</button><button type="button" role="tab">경품</button></div><span class="dk-count" aria-hidden="true"></span><button type="button" class="dk-next" aria-label="다음 장">›</button></div>
+  <div class="dk-track" id="deck">
+  <section class="dk-slide">
   <section class="cover">
     <img src="../assets/img/{it['hero'][0]}" alt="{it['hero'][1]}" width="1400" height="788">{hero2}
     <div class="cover-txt">
@@ -644,6 +649,9 @@ def issue_page(it):
   <div class="hello-row">
     <p class="hello" id="hello"></p>
 {poster_btn}  </div>
+  <button type="button" class="dk-hint" data-dk="1">여는 글과 오늘의 웰니스 <i aria-hidden="true">→</i></button>
+  </section>
+  <section class="dk-slide">
   <section class="ednote">
     <span class="lbl">Editor&#8217;s Note · 여는 글</span>
 {note}
@@ -659,15 +667,21 @@ def issue_page(it):
     <div class="td" id="tdTip"><span class="lbl">Today&#8217;s Tip</span><span class="td-t">오늘의 한 가지</span><b></b><span></span></div>
   </section>
   </div>
+  </section>
+  <section class="dk-slide">
 
   <div class="sec-head"><span class="lbl">In This Issue</span><span class="hint">이번 호 차례</span></div>
   <nav class="idx" aria-label="이번 호 차례">
 {tiles}
   </nav>
+  </section>
+  <section class="dk-slide">
 
   <div class="sec-head"><span class="lbl">Rewards</span><span class="hint">이달의 경품</span></div>
   <div class="rewards">
 {prizes}
+  </div>
+  </section>
   </div>
 </main>
 """ + FOOT + TABBAR.replace("__INFO__", "안내") + "".join(it["sheets"]()) + poster_dlg + quiz_dlg + f"""
@@ -675,6 +689,7 @@ def issue_page(it):
 {routine}<script src="../assets/letter.js"></script>{certjs}{homejs}
 {quizjs}<script src="../assets/ritual.js"></script>
 <script src="../assets/award.js"></script>
+<script src="../assets/deck.js"></script>
 </body></html>
 """)
 
