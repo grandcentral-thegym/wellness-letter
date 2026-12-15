@@ -27,7 +27,7 @@ $$("dialog.sheet").forEach(d=>{
 /* ---------- pages inside a popup: long content is split into slides that are swiped sideways ----------
    A new slide starts at each numbered part, each sub-heading and the upload panel. Popups with a single block stay as they are. */
 function paginate(page){
-  if(page.querySelector(".rx")||page.closest(".teaser-body"))return;
+  if(page.querySelector(".rx")||page.closest(".teaser-body")||page.classList.contains("mag"))return; /* the article reads straight down */
   const head=page.querySelector(":scope>.pg-head"),kids=[...page.children].filter(k=>k!==head);
   const starts=k=>k.matches("h3.sub-h, section.part, #cert");
   let groups=[],cur=null;

@@ -6,6 +6,7 @@ Writes index.html and one folder per issue (2027-01/index.html …).
 Each month's wording lives in the ISSUES list below; edit it there and re-run.
 """
 import json
+import re
 import pathlib
 import sys
 
@@ -74,6 +75,7 @@ def head(title, depth, guard="", frame=True, intro=""):
 <link rel="stylesheet" href="{up}assets/ritual.css">
 <link rel="stylesheet" href="{up}assets/award.css">
 <link rel="stylesheet" href="{up}assets/deck.css">
+<link rel="stylesheet" href="{up}assets/mag.css">
 {guard}<script src="{up}assets/gate.js"></script>
 </head>
 <body>
@@ -131,7 +133,39 @@ QUIZ = {
 }
 
 
+# 이달의 건강 정보 reads like a magazine article: a photograph, warm headings, no diagrams.
+# (hero photo, photo set between the second and third parts or None)
+MAG_PHOTOS = {
+    "Heart Health": (("tg-window.jpg", "도심이 내다보이는 창가의 러닝머신"), ("tg-floor.jpg", "러닝머신과 웨이트 기구가 넓게 놓인 The Gym")),
+    "Smart Fruit": (("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), None),
+    "Flexibility": (("tg-studio.jpg", "짐볼과 폼롤러가 놓인 The Gym 스트레칭 공간"), ("tg-weights.jpg", "벤치와 케이블 머신이 놓인 The Gym 웨이트 존")),
+}
+
+
+def magazine(lbl, h2, lede, body):
+    hero, mid = MAG_PHOTOS.get(lbl.split(" · ")[-1], (None, None))
+    img = lambda f, cls: f'<figure class="{cls}"><img src="../assets/img/{f[0]}" alt="{f[1]}" loading="lazy"></figure>'
+    body = re.sub(r'\s*<figure class="art">.*?</figure>', "", body, flags=re.S)  # no diagrams in the article
+    if mid:
+        parts = body.split("</section>")
+        if len(parts) > 3:
+            parts[1] += "</section>\n    " + img(mid, "mag-mid")
+            body = "</section>".join(parts[:2]) + "".join("</section>" + x for x in parts[2:])
+    title = re.sub(r"<br>", " ", h2)
+    head = (f'<header class="pg-head mag-head"><p class="mag-kicker">Editor&#8217;s Note <i>|</i> {title}</p>'
+            + (img(hero, "mag-hero") if hero else "") + (f'<p class="lede">{lede}</p>' if lede else "") + "</header>")
+    return head + "\n" + body
+
+
 def sheet(key, lbl, title, h2, lede, body, wide=False):
+    if key == "letter":
+        return f"""
+<dialog class="sheet" id="dlg-{key}" aria-labelledby="dlg-{key}-t">
+  <div class="sheet-bar"><div><span class="lbl">{lbl}</span><strong id="dlg-{key}-t">{title}</strong></div><button type="button" class="close" data-close>닫기</button></div>
+  <div class="sheet-body"><article class="page mag">
+    {magazine(lbl, h2, lede, body)}
+  </article></div>
+</dialog>"""
     return f"""
 <dialog class="sheet" id="dlg-{key}" aria-labelledby="dlg-{key}-t">
   <div class="sheet-bar"><div><span class="lbl">{lbl}</span><strong id="dlg-{key}-t">{title}</strong></div><button type="button" class="close" data-close>닫기</button></div>
