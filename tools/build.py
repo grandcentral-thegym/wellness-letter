@@ -207,12 +207,24 @@ def cert():
     return '    <div class="panel" id="cert"><p class="notice">인증 사진 올리는 곳은 준비 중입니다. 열리기 전까지는 The Gym 데스크에 사진을 보여 주세요.</p></div>'
 
 
-def gx():
+# GX: three free lunchtime programmes, two a month on Tuesday and Thursday, rotating every month (a 3-month cycle).
+GX_PROG = {
+    "band": ("밴드 펑셔널 컨디셔닝", "Band Functional Conditioning", "세라밴드로 코어와 어깨 주변 근육을 안정시키는 전신 복합 동작 · 6동작 × 3라운드", "NEW"),
+    "circuit": ("서킷 트레이닝", "Circuit Training", "맨몸으로 진행하는 전신 서킷 트레이닝", ""),
+    "roller": ("폼롤러 스트레칭", "Foam Roller", "폼롤러로 굳은 근육을 풀어 주는 이완 프로그램", ""),
+}
+GX_CAP = 5  # per class: the studio has bands for five
+
+
+def gx(tue, thu):
+    rows = [(day, GX_PROG[k][0] + (' <i class="gx-new">NEW</i>' if GX_PROG[k][3] else ""), f"12:10 – 12:30 · {GX_PROG[k][2]}")
+            for day, k in (("화요일", tue), ("목요일", thu))]
     return sheet("gx", "GX Schedule", "GX 프로그램 안내", "GX 프로그램<br>안내",
-                 "점심시간 20분, 별도 예약 없이 참여하실 수 있는 프로그램입니다.",
-                 "    " + art.fig(art.gx_week()) + "\n"
-                 + dl([("화요일", "서킷 트레이닝", "12:10 – 12:30 · GX룸"), ("목요일", "폼롤러 스트레칭", "12:10 – 12:30 · GX룸")])
-                 + '\n    <p class="small">선착순으로 참여하실 수 있으며, 세부 운영 방식은 The Gym 데스크 기준에 따릅니다.</p>')
+                 f"점심시간 20분, 회당 최대 {GX_CAP}명이 함께하는 무료 프로그램입니다.",
+                 "    " + art.fig(art.gx_week(GX_PROG[tue][0].split()[0], GX_PROG[thu][0].split()[0])) + "\n"
+                 + f'    <p class="gx-cap"><b>회당 최대 {GX_CAP}명</b><span>정원이 한정되어 선착순으로 참여하실 수 있습니다. 수업 시작 전 GX룸에 도착해 주세요.</span></p>\n'
+                 + dl(rows)
+                 + '\n    <p class="small">세 가지 프로그램(밴드 펑셔널 컨디셔닝 · 서킷 트레이닝 · 폼롤러 스트레칭)이 매달 순환하며 운영됩니다. 세부 운영 방식은 The Gym 데스크 기준에 따릅니다.</p>')
 
 
 def pt(name, desc, winter=False):
@@ -358,7 +370,7 @@ ISSUES = []
 
 # ---- 2027-01
 ISSUES.append(dict(
-    id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방", tag="Heart Health", poster=True,
+    gx=("band", "roller"), id="2027-01", no="01", month="January 2027", ko="1월호", theme="심혈관질환 예방", tag="Heart Health", poster=True,
     hero=("tg-lane.jpg", PHOTOS["tg-lane.jpg"]), hero2=("tg-floor.jpg", "tg-weights.jpg"),  # tg-window.jpg is the poster photograph
     ch=("1월 러닝 챌린지", "2027-01-01", "2027-01-25"),
     cert=dict(type="sum", unit="km", goal=50, label="오늘 달린 거리 (km)", photo=True),
@@ -377,7 +389,7 @@ ISSUES.append(dict(
     tiles=[("letter", "Wellness Insight", "겨울철 심혈관 건강,<br>매일의 움직임이 지킵니다", "이달의 건강 정보"),
            ("routine", "Trainer&#8217;s Prescription", "하루 5분<br>순환 루틴", "타이머와 함께 따라 하기"),
            ("challenge", "Wellness Challenge", "New Year<br>Running Challenge", "트레드밀 누적 50km"),
-           ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
+           ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분 · 최대 5명"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
            ("next", "Next Issue", "2월호 예고", "과일은 건강식품일까요?"),
            ("info", "Information", "이용 안내", "운영 시간 · 위치")],
@@ -443,7 +455,7 @@ ISSUES.append(dict(
               + "\n" + cert()
               + '\n    <h3 class="sub-h">리워드</h3>\n'
               + dl([("증정 방식", "완주자 중 추첨 · 3인 증정", "1월 25일까지 50km를 완주하신 회원 대상")])),
-        gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
+        gx("band", "roller"), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         nextissue([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
               ("2월 챌린지", "체지방량 2kg 감량 챌린지", "인바디 측정으로 시작과 끝을 비교합니다.")],
              tz=dict(art="apple", en="February Issue · The Truth About Fruit", title="과일은<br>건강식품일까요?",
@@ -453,7 +465,7 @@ ISSUES.append(dict(
 
 # ---- 2027-02
 ISSUES.append(dict(
-    id="2027-02", no="02", month="February 2027", ko="2월호", theme="과일", tag="Smart Fruit", icons=dict(letter="apple", routine="meal", challenge="scale"),
+    gx=("circuit", "band"), id="2027-02", no="02", month="February 2027", ko="2월호", theme="과일", tag="Smart Fruit", icons=dict(letter="apple", routine="meal", challenge="scale"),
     hero=("lounge.jpg", "창가에 노란 의자가 놓인 그린라운지"), hero2=("tg-weights.jpg", "tg-floor.jpg"), ch=("2월 체지방 감량 챌린지", "2027-02-01", "2027-02-28"),
     cert=dict(type="pair", unit="kg", goal=2, label="체지방량 (kg)", photo=True),
     h1="과일은<br>건강식품일까요?",
@@ -471,7 +483,7 @@ ISSUES.append(dict(
            ("routine", "Trainer&#8217;s Prescription", "과일, 어떻게<br>먹느냐가 중요합니다", "섭취 원칙 · 시너지 조합"),
            ("challenge", "Wellness Challenge", "Body Reset<br>Challenge", "체지방량 2kg 감량"),
            ("results", "January Results", "러닝 챌린지<br>결과", "2월 5일 발표"),
-           ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
+           ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분 · 최대 5명"),
            ("pt", "PT Promotion", "WINTER PT<br>REWARD", "운동복 · 회원권 · 추가 세션"),
            ("next", "Next Issue", "3월호 예고", "유연성, 타고나는 걸까요?"),
            ("info", "Information", "이용 안내", "운영 시간 · 위치")],
@@ -520,7 +532,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>시작과 종료 측정은 동일한 조건(시간대, 공복 여부, 복장)으로 진행합니다.</li><li>The Gym 측정실(4층)의 인바디 결과지만 인정합니다.</li><li>무리한 식사 제한이나 단기간의 급격한 감량은 권장하지 않습니다. 건강 상태에 따라 목표를 조정해 참여해 주시기 바랍니다.</li></ul>'),
         results("New Year Running Challenge", "2월 5일"),
-        gx(), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
+        gx("circuit", "band"), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         nextissue([("3월호 주제", "유연성, 타고나는 것이 아니라 만들어집니다", "유연성의 의미와 트레이너 처방 스트레칭을 소개해 드립니다."),
               ("3월 챌린지", "TOUCH THE FLOOR!", "유연성 향상 챌린지입니다.")],
              tz=dict(art="stretch", en="March Issue · Flexibility", title="유연성,<br>타고나는 걸까요?",
@@ -530,7 +542,7 @@ ISSUES.append(dict(
 
 # ---- 2027-03
 ISSUES.append(dict(
-    id="2027-03", no="03", month="March 2027", ko="3월호", theme="유연성", tag="Flexibility", icons=dict(letter="stretch", routine="pose", challenge="ruler"),
+    gx=("roller", "circuit"), id="2027-03", no="03", month="March 2027", ko="3월호", theme="유연성", tag="Flexibility", icons=dict(letter="stretch", routine="pose", challenge="ruler"),
     hero=("tg-studio.jpg", PHOTOS["tg-studio.jpg"]), hero2=("tg-weights.jpg", "tg-lane.jpg"), ch=("3월 유연성 챌린지", "2027-03-01", "2027-03-31"),
     cert=dict(type="count", unit="회", goal=8, label="", photo=False),
     h1="유연성, 타고나는 것이 아니라<br>만들어집니다",
@@ -549,7 +561,7 @@ ISSUES.append(dict(
            ("routine", "Trainer&#8217;s Prescription", "트레이너 처방<br>스트레칭 3선", "나비 · 체전굴 · 코브라"),
            ("challenge", "Wellness Challenge", "TOUCH<br>THE FLOOR!", "월 8회 실천 · 전후 측정"),
            ("results", "February Results", "Body Reset<br>챌린지 결과", "3월 5일 발표"),
-           ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분"),
+           ("gx", "GX Schedule", "GX 프로그램 안내", "화 · 목 점심 20분 · 최대 5명"),
            ("pt", "PT Promotion", "SPRING PT<br>REWARD", "1:1 맞춤 PT 프로그램"),
            ("next", "Next Issue", "4월호 예고", "항산화"),
            ("info", "Information", "이용 안내", "운영 시간 · 위치")],
@@ -603,7 +615,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>측정 전 가벼운 준비운동을 실시합니다.</li><li>무릎을 굽히거나 반동을 이용하지 않습니다.</li><li>통증이 발생하면 즉시 중단해 주세요.</li><li>개인별 신체 조건에 따라 유연성에는 차이가 있으므로 무리한 동작은 삼가 주시기 바랍니다.</li></ul>'),
         results("Body Reset Challenge", "3월 5일"),
-        gx(), pt("2027 SPRING PT REWARD", "바른 자세와 가동성 향상을 위한 1:1 맞춤 PT 프로그램입니다."),
+        gx("roller", "circuit"), pt("2027 SPRING PT REWARD", "바른 자세와 가동성 향상을 위한 1:1 맞춤 PT 프로그램입니다."),
         nextissue([("4월호 주제", "항산화", "고단백 · 항산화 밥상을 소개해 드립니다."),
               ("4월 챌린지", "한 끼 채소 우선 섭취", "샐러드 인증 사진으로 참여합니다.")]), guide()]))
 
@@ -652,6 +664,7 @@ def issue_page(it):
              'if(sessionStorage.getItem("gc-preview"))return}catch(e){}'
              f'if("{it["id"]}">now&&"{it["id"]}"!=="{ISSUES[0]["id"]}")location.replace("../")}})();</script>\n')
     guard += '<script>window.GC_CH={name:"%s",start:"%s",end:"%s"};</script>\n' % it["ch"]
+    guard += '<script>window.GC_GX={2:"%s",4:"%s",cap:%d};</script>\n' % (GX_PROG[it["gx"][0]][0], GX_PROG[it["gx"][1]][0], GX_CAP)
     guard += '<script>window.GC_ISSUE={id:"%s",no:"%s",month:"%s"};</script>\n' % (it["id"], it["no"], it["month"]) + INTRO_JS
     intro = (f'<div class="intro" id="intro" aria-hidden="true"><div class="in-box">{SVG["mark"]}<span class="in-line"></span>'
              f'<span class="in-a">The Gym · Wellness Letter</span><span class="in-b">No. {it["no"]} · {it["month"]}</span></div></div>\n')

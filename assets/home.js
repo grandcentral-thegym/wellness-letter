@@ -24,13 +24,13 @@ const home=$("#tabHome");if(home)home.addEventListener("click",()=>{if(window.GC
 const tips=window.GC_TIPS||[],tip=$("#tdTip");
 if(tip&&tips.length){const t=tips[Math.floor(Date.now()/864e5)%tips.length];tip.querySelector("b").textContent=t[0];tip.querySelector("span:last-child").textContent=t[1]}
 
-/* next GX class (Seoul time): Tue 서킷 트레이닝, Thu 폼롤러 스트레칭, 12:10–12:30 */
+/* next GX class (Seoul time): the month's Tuesday and Thursday programmes (window.GC_GX), 12:10–12:30 */
 const gx=$("#tdGx");
-if(gx){const GX={2:"서킷 트레이닝",4:"폼롤러 스트레칭"},DAY=["일","월","화","수","목","금","토"];
+if(gx){const GX=window.GC_GX||{2:"서킷 트레이닝",4:"폼롤러 스트레칭"},DAY=["일","월","화","수","목","금","토"];
   const k=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"})),t=k.getHours()*60+k.getMinutes();
   let d=k.getDay(),add=0;if(!(GX[d]&&t<750)){do{d=(d+1)%7;add++}while(!GX[d])}
   gx.querySelector("b").textContent=GX[d];
-  gx.querySelector("span:last-child").textContent=(add===0?(t>=730?"지금 진행 중":"오늘"):add===1?"내일":DAY[d]+"요일")+" 12:10 – 12:30";}
+  gx.querySelector("span:last-child").textContent=(add===0?(t>=730?"지금 진행 중":"오늘"):add===1?"내일":DAY[d]+"요일")+" 12:10 – 12:30"+(GX.cap?" · 최대 "+GX.cap+"명":"");}
 
 /* my challenge: filled from the sheet by cert.js (window.GC_ST), with the countdown from GC_CH */
 function drawCh(){

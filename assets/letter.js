@@ -18,8 +18,12 @@ $$("[data-zoom]").forEach(b=>b.addEventListener("click",()=>{
   const a=i.getBoundingClientRect(),z=v.getBoundingClientRect();
   v.animate([{transformOrigin:"0 0",transform:`translate(${a.left-z.left}px,${a.top-z.top}px) scale(${a.width/z.width})`},{transformOrigin:"0 0",transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"});
 }));
+/* the phone's back button closes the open page instead of leaving the letter */
+let hist=false;
+const _open=openSheet;openSheet=function(id){const was=$$("dialog[open]").length;_open(id);if(!was&&$$("dialog[open]").length&&!hist){try{history.pushState({gcSheet:1},"");hist=true}catch(e){}}};
+addEventListener("popstate",()=>{if(hist){hist=false;$$("dialog[open]").forEach(x=>x.close())}});
 $$("dialog.sheet").forEach(d=>{
-  d.addEventListener("close",()=>{if(!$$("dialog[open]").length)document.documentElement.classList.remove("locked")});
+  d.addEventListener("close",()=>{if(!$$("dialog[open]").length){document.documentElement.classList.remove("locked");if(hist){hist=false;try{history.back()}catch(e){}}}});
   d.querySelectorAll("[data-close],[data-close2]").forEach(b=>b.addEventListener("click",()=>d.close()));
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });

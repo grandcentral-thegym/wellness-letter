@@ -703,3 +703,13 @@ figure.art figcaption i{font-style:normal;font-family:var(--f-geo);font-size:10p
 .idx button.idx-cert .d{color:rgba(244,241,234,.7)}
 .idx button.idx-cert::after{border-color:#C9A46B}
 .idx button.idx-cert:hover{box-shadow:inset 0 -2px 0 #C9A46B}
+
+/* ---------- the close button: a clear dark pill with an X, easy to find at a glance ---------- */
+.sheet-bar .close{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 16px 10px 13px;font-size:14px;font-weight:500;letter-spacing:.02em;line-height:1;box-shadow:0 4px 14px -6px rgba(22,24,26,.5)}
+.sheet-bar .close::before{content:"";width:12px;height:12px;flex:none;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%)}
+.sheet-bar .close:active{transform:scale(.96)}
+/* GX: the class size */
+.gx-cap{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--tint);padding:14px 16px;font-size:13px;color:var(--ink-2)}
+.gx-cap b{font-family:var(--f-serif);font-weight:500;font-size:17px;color:var(--ink);white-space:nowrap}
+.gx-new{font-style:normal;font-family:var(--f-geo);font-size:10px;letter-spacing:.14em;color:#fff;background:#A07E4F;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.sheet-bar .close:focus:not(:focus-visible){outline:none}

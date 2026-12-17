@@ -327,13 +327,13 @@ def checks8():
     return svg(300, 70, body + text(150, 64, "실천한 날마다 체크, 한 달에 8번", 10, ACC, "middle", 500), "한 달에 8번 실천을 체크합니다")
 
 
-def gx_week():
+def gx_week(tue="서킷", thu="폼롤러"):
     body = ""
     for i, d in enumerate("월화수목금"):
         x, on = 16 + i * 55, d in "화목"
         body += rect(x, 14, 48, 62, INK if on else TINT, "none", 3) + text(x + 24, 34, d, 11, WHITE if on else MUT, "middle", 500)
         if on:
-            body += text(x + 24, 52, "12:10", 9.5, WHITE) + text(x + 24, 66, "서킷" if d == "화" else "폼롤러", 9, WHITE)
+            body += text(x + 24, 52, "12:10", 9.5, WHITE) + text(x + 24, 66, tue if d == "화" else thu, 9, WHITE)
     return svg(300, 90, body, "GX 수업은 화요일과 목요일 12시 10분에 있습니다")
 
 
