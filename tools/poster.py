@@ -186,7 +186,7 @@ def january():
 </section>
 <footer>
   <span><b>GX</b> 화 밴드 펑셔널 컨디셔닝 · 목 폼롤러 스트레칭 12:10 – 12:30 · 회당 최대 5명 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
-  <span><b>다음 호</b> 2월 · 다이어트는 왜 실패할까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
+  <span><b>다음 호</b> 2월 · 다이어트, 왜 번번이 실패할까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
 </footer>
 </div></body></html>"""
 
@@ -285,7 +285,7 @@ def _yoyo():
 
 def _cycle():
     A = art
-    xs, words = (40, 115, 190, 262), ("죄책감", "더 강한 제한", "폭식", "더 큰 파동")
+    xs, words = (40, 115, 190, 262), ("죄책감", "더 강한 제한", "폭식", "체중 변동")
     body = "".join(A.rect(x - 34, 34, 68, 28, A.TINT, "none", 14) + A.text(x, 52, w, 9.5, A.INK, "middle", 500) for x, w in zip(xs, words))
     body += "".join(A.arrow(xs[i] + 35, 48, xs[i + 1] - 36, 48, A.ACC, 1.4, 3.5) for i in range(3))
     body += A.pl([(262, 64), (262, 84), (40, 84), (40, 66)], A.ACC, 1.2, "3 3") + A.pl([(36, 70), (40, 64), (44, 70)], A.ACC, 1.2)
@@ -307,9 +307,9 @@ HABIT_ICONS = [
     '<circle cx="28" cy="10" r="3.5"/><path d="M27 15l-6 10 7 5-3 10M21 25l-7-2M28 18l8 5"/>',    # move
     '<circle cx="24" cy="25" r="15"/><path d="M24 15v10l7 4"/>',                                   # 25 minutes
 ]
-HABITS = [("충분한 수면", "잠이 부족하면 식욕이 커집니다"), ("일주일 단위 섭취량", "하루가 아닌 일주일로 조절"),
-          ("식사와 운동의 균형", "적게 먹고 힘든 운동은 금물"), ("꾸준히 할 수 있는 운동", "러닝 · 등산 · 수영 · 구기"),
-          ("식사 시간 25분 이상", "천천히 먹으면 덜 먹습니다")]
+HABITS = [("충분한 수면 취하기", "잠이 부족하면 식욕이 커집니다"), ("일주일 칼로리 정하기", "범위 안에서 생활에 맞추어"),
+          ("식사와 운동의 균형", "적게 먹고 무리한 운동은 삼가기"), ("꾸준히 할 운동 찾기", "러닝 · 등산 · 수영 · 구기"),
+          ("식사 시간 25분 이상", "여유 있게, 천천히")]
 
 CSS_FEB = """
 .habits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -334,16 +334,16 @@ def february():
 <main>
   <section class="photo"><img src="{img_data('tg-weights.jpg')}" alt="" style="object-position:30% 50%">
     <div><span class="lbl">This Month&#8217;s Topic</span><span class="tag">Diet Reset</span>
-    <h1>다이어트는<br>실패합니다</h1>
-    <p>숫자보다 습관. 오래가는 다이어트는 의지가 아니라 습관에서 시작됩니다.</p></div>
+    <h1>다이어트,<br>왜 번번이<br>실패할까요?</h1>
+    <p>실패하는 이유를 짚어 보고, 잘못 알려진 상식을 바로잡아 건강한 다이어트로 안내해 드립니다.</p></div>
   </section>
   <section class="topic">
-    <h2>다이어트는 왜 실패할까요?</h2>
-    <div class="it"><span class="n">01</span><div><h3>숫자에 집착할수록 실패합니다</h3><p>체중계의 숫자에 집중할수록 조급해지고 무리하게 됩니다. 짧은 기간에 크게 줄인 체중은 요요로 되돌아오기 쉽습니다.</p></div>{_yoyo()}</div>
-    <div class="it"><span class="n">02</span><div><h3>“이 식단만 하면 빠져요”의 함정</h3><p>절대적인 식단 규칙은 오래가지 못합니다. 식단을 벗어나면 죄책감과 더 강한 제한, 폭식이 반복됩니다.</p></div>{_cycle()}</div>
-    <div class="it"><span class="n">03</span><div><h3>의지보다 습관</h3><p>의지는 무한하지 않습니다. 의지를 최소로 쓰고 습관으로 만드는 것, 그것이 진짜 다이어트입니다.</p></div>{_will_habit()}</div>
+    <h2>실패하는 이유를 알면, 다르게 시작할 수 있습니다</h2>
+    <div class="it"><span class="n">01</span><div><h3>왜 번번이 실패할까요?</h3><p>숫자에 집중할수록 마음이 조급해집니다. 체중은 주가처럼 급등과 급락을 반복하고, 단기간에 크게 줄인 체중에는 요요가 뒤따르기 마련입니다.</p></div>{_yoyo()}</div>
+    <div class="it"><span class="n">02</span><div><h3>“이 식단만 지키면 00kg 빠집니다”</h3><p>절대적인 식단은 오히려 다이어트를 어렵게 합니다. 식단을 벗어나면 죄책감, 더 강한 제한, 폭식, 더 큰 체중 변동으로 이어집니다.</p></div>{_cycle()}</div>
+    <div class="it"><span class="n">03</span><div><h3>의지보다 습관이 중요합니다</h3><p>의지는 무한하지 않으며 강박적인 식단은 의지를 빠르게 소모시킵니다. 의지를 습관으로 만드는 것이 진정한 다이어트입니다.</p></div>{_will_habit()}</div>
     <div class="tips"><span class="lbl">Daily Tip</span>
-      <div><b>하루 벗어나도 괜찮아요</b><span>다음 끼니부터 다시 시작</span></div>
+      <div><b>하루 벗어나도 괜찮습니다</b><span>다음 끼니부터 다시 시작</span></div>
       <div><b>천천히 먹기</b><span>식사 시간 25분 이상</span></div>
       <div><b>잠부터 충분히</b><span>수면이 식욕을 다스립니다</span></div>
     </div>
