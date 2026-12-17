@@ -152,7 +152,7 @@ def magazine(lbl, h2, lede, body):
             parts[1] += "</section>\n    " + img(mid, "mag-mid")
             body = "</section>".join(parts[:2]) + "".join("</section>" + x for x in parts[2:])
     title = re.sub(r"<br>", " ", h2)
-    head = (f'<header class="pg-head mag-head"><p class="mag-kicker">Editor&#8217;s Note <i>|</i> {title}</p>'
+    head = (f'<header class="pg-head mag-head"><p class="mag-kicker">Trainer&#8217;s Note <i>|</i> {title}</p>'
             + (img(hero, "mag-hero") if hero else "") + (f'<p class="lede">{lede}</p>' if lede else "") + "</header>")
     return head + "\n" + body
 
