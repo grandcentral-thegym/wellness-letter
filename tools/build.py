@@ -704,7 +704,7 @@ def issue_page(it):
     <p class="hello" id="hello"></p>
 {poster_btn}  </div>
   <section class="ednote">
-    <span class="lbl">Editor&#8217;s Note · 여는 글</span>
+    <span class="lbl">Trainer&#8217;s Note · 여는 글</span>
 {note}
     <button type="button" class="linkbtn note-more" id="noteMore">여는 글 더 읽기</button>
   </section>
