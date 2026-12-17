@@ -85,7 +85,9 @@ aside dt{color:rgba(244,241,234,.6)}aside dd{margin:0}
 .moves svg{width:100%;max-width:66px;height:auto}
 .moves i{font-style:normal;font-family:"Jost",sans-serif;font-size:9px;color:#A07E4F;letter-spacing:.1em}
 .moves span{font-size:9.6px;line-height:1.3}
-footer{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-size:10px;color:#74726D}
+footer{display:grid;gap:5px;font-size:9.8px;color:#74726D}
+footer .f1{display:flex;justify-content:space-between;align-items:baseline;gap:14px;white-space:nowrap}
+footer .op{margin:0;text-align:center;font-family:"Jost",sans-serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#A3A09A}
 footer b{font-weight:400;color:#16181A}
 """
 
@@ -185,8 +187,8 @@ def january():
   <div class="moves">{figs}</div>
 </section>
 <footer>
-  <span><b>GX</b> 화 밴드 펑셔널 컨디셔닝 · 목 폼롤러 스트레칭 12:10 – 12:30 · 회당 최대 5명 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
-  <span><b>다음 호</b> 2월 · 다이어트, 왜 번번이 실패할까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
+  <div class="f1"><span><b>GX</b> 화 밴드 펑셔널 컨디셔닝 · 목 폼롤러 스트레칭 12:10–12:30 (회당 최대 5명)</span><span><b>운영</b> 평일 06:30–22:00 · Break Time 10–11시, 15–16시 · 문의 02-6411-6154</span><span><b>다음 호</b> 2월 · 다이어트, 왜 번번이 실패할까요?</span></div>
+  <p class="op">Operated by Haevichi Hotels &amp; Resorts</p>
 </footer>
 </div></body></html>"""
 
@@ -365,8 +367,8 @@ def february():
   <div class="habits">{habits}</div>
 </section>
 <footer>
-  <span><b>GX</b> 화 서킷 트레이닝 · 목 밴드 펑셔널 컨디셔닝 12:10 – 12:30 · 회당 최대 5명 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
-  <span><b>다음 호</b> 3월 · 유연성, 타고나는 걸까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
+  <div class="f1"><span><b>GX</b> 화 서킷 트레이닝 · 목 밴드 펑셔널 컨디셔닝 12:10–12:30 (회당 최대 5명)</span><span><b>운영</b> 평일 06:30–22:00 · Break Time 10–11시, 15–16시 · 문의 02-6411-6154</span><span><b>다음 호</b> 3월 · 유연성, 타고나는 걸까요?</span></div>
+  <p class="op">Operated by Haevichi Hotels &amp; Resorts</p>
 </footer>
 </div></body></html>"""
 
