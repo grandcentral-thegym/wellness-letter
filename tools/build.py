@@ -207,7 +207,8 @@ def cert():
     return '    <div class="panel" id="cert"><p class="notice">인증 사진 올리는 곳은 준비 중입니다. 열리기 전까지는 The Gym 데스크에 사진을 보여 주세요.</p></div>'
 
 
-# GX: three free lunchtime programmes, two a month on Tuesday and Thursday, rotating every month (a 3-month cycle).
+# GX: two of the three free lunchtime programmes each month (Tuesday, Thursday), never the same pair two months running.
+# January is confirmed; February and March are planned and marked as subject to change.
 GX_PROG = {
     "band": ("밴드 펑셔널 컨디셔닝", "Band Functional Conditioning", "세라밴드로 코어와 어깨 주변 근육을 안정시키는 전신 복합 동작 · 6동작 × 3라운드", "NEW"),
     "circuit": ("서킷 트레이닝", "Circuit Training", "맨몸으로 진행하는 전신 서킷 트레이닝", ""),
@@ -216,7 +217,7 @@ GX_PROG = {
 GX_CAP = 5  # per class: the studio has bands for five
 
 
-def gx(tue, thu):
+def gx(tue, thu, tentative=False):
     rows = [(day, GX_PROG[k][0] + (' <i class="gx-new">NEW</i>' if GX_PROG[k][3] else ""), f"12:10 – 12:30 · {GX_PROG[k][2]}")
             for day, k in (("화요일", tue), ("목요일", thu))]
     return sheet("gx", "GX Schedule", "GX 프로그램 안내", "GX 프로그램<br>안내",
@@ -224,7 +225,8 @@ def gx(tue, thu):
                  "    " + art.fig(art.gx_week(GX_PROG[tue][0].split()[0], GX_PROG[thu][0].split()[0])) + "\n"
                  + f'    <p class="gx-cap"><b>회당 최대 {GX_CAP}명</b><span>정원이 한정되어 선착순으로 참여하실 수 있습니다. 수업 시작 전 GX룸에 도착해 주세요.</span></p>\n'
                  + dl(rows)
-                 + '\n    <p class="small">세 가지 프로그램(밴드 펑셔널 컨디셔닝 · 서킷 트레이닝 · 폼롤러 스트레칭)이 매달 순환하며 운영됩니다. 세부 운영 방식은 The Gym 데스크 기준에 따릅니다.</p>')
+                 + '\n    <p class="small">세 가지 프로그램(밴드 펑셔널 컨디셔닝 · 서킷 트레이닝 · 폼롤러 스트레칭)이 매달 순환하며 운영됩니다. 세부 운영 방식은 The Gym 데스크 기준에 따릅니다.'
+                 + (' 이달 프로그램 구성은 운영 사정에 따라 변경될 수 있습니다.' if tentative else '') + '</p>')
 
 
 def pt(name, desc, winter=False):
@@ -532,7 +534,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>시작과 종료 측정은 동일한 조건(시간대, 공복 여부, 복장)으로 진행합니다.</li><li>The Gym 측정실(4층)의 인바디 결과지만 인정합니다.</li><li>무리한 식사 제한이나 단기간의 급격한 감량은 권장하지 않습니다. 건강 상태에 따라 목표를 조정해 참여해 주시기 바랍니다.</li></ul>'),
         results("New Year Running Challenge", "2월 5일"),
-        gx("circuit", "band"), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
+        gx("circuit", "band", tentative=True), pt("2027 WINTER PT REWARD", "체성분 변화를 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         nextissue([("3월호 주제", "유연성, 타고나는 것이 아니라 만들어집니다", "유연성의 의미와 트레이너 처방 스트레칭을 소개해 드립니다."),
               ("3월 챌린지", "TOUCH THE FLOOR!", "유연성 향상 챌린지입니다.")],
              tz=dict(art="stretch", en="March Issue · Flexibility", title="유연성,<br>타고나는 걸까요?",
@@ -615,7 +617,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>측정 전 가벼운 준비운동을 실시합니다.</li><li>무릎을 굽히거나 반동을 이용하지 않습니다.</li><li>통증이 발생하면 즉시 중단해 주세요.</li><li>개인별 신체 조건에 따라 유연성에는 차이가 있으므로 무리한 동작은 삼가 주시기 바랍니다.</li></ul>'),
         results("Body Reset Challenge", "3월 5일"),
-        gx("roller", "circuit"), pt("2027 SPRING PT REWARD", "바른 자세와 가동성 향상을 위한 1:1 맞춤 PT 프로그램입니다."),
+        gx("roller", "circuit", tentative=True), pt("2027 SPRING PT REWARD", "바른 자세와 가동성 향상을 위한 1:1 맞춤 PT 프로그램입니다."),
         nextissue([("4월호 주제", "항산화", "고단백 · 항산화 밥상을 소개해 드립니다."),
               ("4월 챌린지", "한 끼 채소 우선 섭취", "샐러드 인증 사진으로 참여합니다.")]), guide()]))
 
