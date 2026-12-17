@@ -4,7 +4,7 @@
     python3 tools/poster.py 2027-01 OUT_DIR
 
 Writes OUT_DIR/poster-2027-01.html; print it to PDF at A4 landscape with backgrounds on.
-Only the January issue is laid out so far.
+January and February are laid out so far.
 """
 import base64, io, pathlib, sys
 
@@ -186,7 +186,7 @@ def january():
 </section>
 <footer>
   <span><b>GX</b> 화 밴드 펑셔널 컨디셔닝 · 목 폼롤러 스트레칭 12:10 – 12:30 · 회당 최대 5명 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
-  <span><b>다음 호</b> 2월 · 과일은 건강식품일까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
+  <span><b>다음 호</b> 2월 · 다이어트는 왜 실패할까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
 </footer>
 </div></body></html>"""
 
@@ -273,11 +273,110 @@ def january_m():
 </div></body></html>"""
 
 
+# ---- February: diet ----------------------------------------------------------
+def _yoyo():
+    A = art
+    pts = [(14, 30), (60, 34), (100, 74), (132, 80), (170, 52), (210, 26), (286, 22)]
+    return A.svg(300, 100, A.pl([(14, 88), (286, 88)], A.MUT, 1) + A.pl(pts, A.INK, 2.2)
+                 + A.pl([(14, 30), (286, 30)], A.MUT, 1, "3 4") + A.dot(132, 80, 4, A.ACC) + A.dot(286, 22, 4, A.ACC)
+                 + A.text(118, 96, "급격한 감량", 9, A.ACC) + A.text(258, 14, "요요", 9, A.ACC) + A.text(36, 24, "시작 체중", 8, A.MUT),
+                 "급격히 줄인 체중은 요요로 다시 늘어납니다")
+
+
+def _cycle():
+    A = art
+    xs, words = (40, 115, 190, 262), ("죄책감", "더 강한 제한", "폭식", "더 큰 파동")
+    body = "".join(A.rect(x - 34, 34, 68, 28, A.TINT, "none", 14) + A.text(x, 52, w, 9.5, A.INK, "middle", 500) for x, w in zip(xs, words))
+    body += "".join(A.arrow(xs[i] + 35, 48, xs[i + 1] - 36, 48, A.ACC, 1.4, 3.5) for i in range(3))
+    body += A.pl([(262, 64), (262, 84), (40, 84), (40, 66)], A.ACC, 1.2, "3 3") + A.pl([(36, 70), (40, 64), (44, 70)], A.ACC, 1.2)
+    return A.svg(300, 100, body, "식단을 벗어나면 죄책감, 더 강한 제한, 폭식이 반복됩니다")
+
+
+def _will_habit():
+    A = art
+    return A.svg(300, 100, A.text(14, 34, "의지", 11, A.INK, "start", 500) + A.rect(62, 24, 224, 14, A.TINT, "none", 7) + A.rect(62, 24, 70, 14, A.MUT, "none", 7)
+                 + A.text(14, 74, "습관", 11, A.INK, "start", 500) + A.rect(62, 64, 224, 14, A.TINT, "none", 7) + A.rect(62, 64, 224, 14, A.ACC, "none", 7)
+                 + A.text(138, 52, "쓸수록 줄어듭니다", 8.5, A.MUT, "start") + A.text(286, 92, "쓰지 않아도 이어집니다", 8.5, A.ACC, "end"),
+                 "의지는 쓸수록 줄고, 습관은 의지 없이도 이어집니다")
+
+
+HABIT_ICONS = [
+    '<path d="M30 10a14 14 0 1 0 10 24A16 16 0 0 1 30 10z"/>',                                   # sleep
+    '<rect x="8" y="12" width="32" height="28" rx="3"/><path d="M8 20h32M16 8v8M32 8v8M15 28h4M23 28h4M31 28h3"/>',  # week
+    '<path d="M24 10v30M12 40h24M10 18h28M10 18l-5 12h10zM38 18l-5 12h10z"/>',                    # balance
+    '<circle cx="28" cy="10" r="3.5"/><path d="M27 15l-6 10 7 5-3 10M21 25l-7-2M28 18l8 5"/>',    # move
+    '<circle cx="24" cy="25" r="15"/><path d="M24 15v10l7 4"/>',                                   # 25 minutes
+]
+HABITS = [("충분한 수면", "잠이 부족하면 식욕이 커집니다"), ("일주일 단위 섭취량", "하루가 아닌 일주일로 조절"),
+          ("식사와 운동의 균형", "적게 먹고 힘든 운동은 금물"), ("꾸준히 할 수 있는 운동", "러닝 · 등산 · 수영 · 구기"),
+          ("식사 시간 25분 이상", "천천히 먹으면 덜 먹습니다")]
+
+CSS_FEB = """
+.habits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.habits div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;align-items:center}
+.habits svg{width:40px;height:40px;grid-row:1 / span 2;stroke:#16181A}
+.habits b{font-weight:500;font-size:12px;line-height:1.3}.habits b i{font-style:normal;font-family:"Jost",sans-serif;font-size:9.5px;color:#A07E4F;letter-spacing:.1em;margin-right:5px}
+.habits span{font-size:9.8px;color:#74726D;line-height:1.35}
+"""
+
+
+def february():
+    habits = "".join(f'<div><svg viewBox="0 0 48 48" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ic}</svg><b><i>{i:02d}</i>{t}</b><span>{d}</span></div>'
+                     for i, (ic, (t, d)) in enumerate(zip(HABIT_ICONS, HABITS), 1))
+    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>The Gym Wellness Letter · 2027년 2월호 포스터</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
+<style>{CSS}{CSS_FEB}</style></head><body><div class="sheet">
+<header>
+  <div class="brand">{MARK}{WORD}</div>
+  <div class="mast"><b>THE GYM</b><span class="lbl">Wellness Letter</span></div>
+  <div class="meta"><span class="lbl">No. 02</span><span class="lbl">February 2027</span><span class="lbl">Diet Reset</span></div>
+</header>
+<main>
+  <section class="photo"><img src="{img_data('tg-weights.jpg')}" alt="" style="object-position:30% 50%">
+    <div><span class="lbl">This Month&#8217;s Topic</span><span class="tag">Diet Reset</span>
+    <h1>다이어트는<br>실패합니다</h1>
+    <p>숫자보다 습관. 오래가는 다이어트는 의지가 아니라 습관에서 시작됩니다.</p></div>
+  </section>
+  <section class="topic">
+    <h2>다이어트는 왜 실패할까요?</h2>
+    <div class="it"><span class="n">01</span><div><h3>숫자에 집착할수록 실패합니다</h3><p>체중계의 숫자에 집중할수록 조급해지고 무리하게 됩니다. 짧은 기간에 크게 줄인 체중은 요요로 되돌아오기 쉽습니다.</p></div>{_yoyo()}</div>
+    <div class="it"><span class="n">02</span><div><h3>“이 식단만 하면 빠져요”의 함정</h3><p>절대적인 식단 규칙은 오래가지 못합니다. 식단을 벗어나면 죄책감과 더 강한 제한, 폭식이 반복됩니다.</p></div>{_cycle()}</div>
+    <div class="it"><span class="n">03</span><div><h3>의지보다 습관</h3><p>의지는 무한하지 않습니다. 의지를 최소로 쓰고 습관으로 만드는 것, 그것이 진짜 다이어트입니다.</p></div>{_will_habit()}</div>
+    <div class="tips"><span class="lbl">Daily Tip</span>
+      <div><b>하루 벗어나도 괜찮아요</b><span>다음 끼니부터 다시 시작</span></div>
+      <div><b>천천히 먹기</b><span>식사 시간 25분 이상</span></div>
+      <div><b>잠부터 충분히</b><span>수면이 식욕을 다스립니다</span></div>
+    </div>
+  </section>
+  <aside>
+    <span class="lbl">February Challenge</span>
+    <h2>Body Reset<br>Challenge</h2>
+    <div><span class="big">−2<small>KG</small></span><p style="margin-top:8px">한 달간 체지방량 2kg 감량. 인바디로 시작과 끝을 비교합니다.</p></div>
+    <dl>
+      <div><dt>측정</dt><dd>시작 · 최종 인바디<br>4층 측정실</dd></div>
+      <div><dt>리워드</dt><dd>달성자 중 추첨<br>3인 증정</dd></div>
+      <div><dt>결과 발표</dt><dd>3월 5일</dd></div>
+    </dl>
+    <div class="qr"><img src="{qr_data()}" alt="웰니스 레터 QR 코드"><div><b>QR로 레터 열기</b><span>건강 정보, 식단 처방, 챌린지 인증까지 레터에서 만나 보세요.</span></div></div>
+  </aside>
+</main>
+<section class="routine">
+  <div><span class="lbl">Trainer&#8217;s Prescription</span><h2>식단은<br>마라톤입니다</h2><p>의지를 습관으로 바꾸는<br>다섯 가지 방법입니다.</p></div>
+  <div class="habits">{habits}</div>
+</section>
+<footer>
+  <span><b>GX</b> 화 서킷 트레이닝 · 목 밴드 펑셔널 컨디셔닝 12:10 – 12:30 · 회당 최대 5명 &nbsp;|&nbsp; <b>운영</b> 평일 06:30 – 22:00 (Break Time 10–11시, 15–16시) · 문의 02-6411-6154</span>
+  <span><b>다음 호</b> 3월 · 유연성, 타고나는 걸까요? &nbsp;|&nbsp; Operated by Haevichi Hotels &amp; Resorts</span>
+</footer>
+</div></body></html>"""
+
+
 if __name__ == "__main__":
     issue, out = sys.argv[1], pathlib.Path(sys.argv[2])
-    if issue != "2027-01":
-        sys.exit("Only 2027-01 is laid out so far.")
+    if issue not in ("2027-01", "2027-02"):
+        sys.exit("Only 2027-01 and 2027-02 are laid out so far.")
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"poster-{issue}.html").write_text(january(), encoding="utf8")
-    (out / f"poster-{issue}-m.html").write_text(january_m(), encoding="utf8")
+    (out / f"poster-{issue}.html").write_text(january() if issue == "2027-01" else february(), encoding="utf8")
+    if issue == "2027-01":
+        (out / f"poster-{issue}-m.html").write_text(january_m(), encoding="utf8")
     print(out / f"poster-{issue}.html")
