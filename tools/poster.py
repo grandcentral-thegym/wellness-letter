@@ -46,7 +46,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;border-bo
 .mast{text-align:center}
 .mast b{display:block;font-family:"Jost",sans-serif;font-weight:400;font-size:25px;letter-spacing:.38em;padding-left:.38em;line-height:1.1}
 .meta{display:flex;gap:16px;justify-content:flex-end}
-main{display:grid;grid-template-columns:292px minmax(0,1fr) 236px;gap:22px;min-height:0}
+main{display:grid;grid-template-columns:352px minmax(0,1fr) 184px;gap:22px;min-height:0}
 .photo{position:relative;overflow:hidden;background:#111}
 .photo img,.photo svg.plate{width:100%;height:100%;object-fit:cover;display:block}
 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,18,.04) 24%,rgba(12,14,18,.6) 54%,rgba(12,14,18,.9) 100%)}
@@ -64,18 +64,18 @@ main{display:grid;grid-template-columns:292px minmax(0,1fr) 236px;gap:22px;min-h
 .it svg{width:100%;height:auto;display:block}
 .tips{border-top:1px solid #16181A;padding-top:8px;display:grid;grid-template-columns:auto repeat(3,1fr);gap:14px;align-items:baseline}
 .tips b{font-weight:500}.tips span{color:#74726D;font-size:10.5px;display:block}
-aside{background:#16181A;color:#F4F1EA;padding:20px 18px 18px;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:10px;min-height:0}
+aside{background:#16181A;color:#F4F1EA;padding:18px 15px 16px;display:grid;grid-template-rows:auto auto auto auto 1fr;gap:12px;min-height:0}
 aside .lbl{color:rgba(244,241,234,.6)}
-aside h2{margin:0;font-family:"Noto Serif KR",serif;font-weight:400;font-size:18px;line-height:1.4}
-aside .big{font-family:"Jost",sans-serif;font-weight:300;font-size:50px;line-height:1}
+aside h2{margin:0;font-family:"Noto Serif KR",serif;font-weight:400;font-size:16px;line-height:1.4}
+aside .big{font-family:"Jost",sans-serif;font-weight:300;font-size:44px;line-height:1}
 aside .big small{font-size:13px;letter-spacing:.12em;color:rgba(244,241,234,.7);margin-left:6px}
 aside p{margin:0;font-size:10.8px;color:rgba(244,241,234,.82);line-height:1.6}
-.qr{background:#fff;padding:9px;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;color:#16181A;align-self:end}
-.qr img{width:96px;height:96px;display:block}
+.qr{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;color:#F4F1EA;align-self:end;border-top:1px solid rgba(244,241,234,.22);padding-top:14px}
+.qr img{width:62px;height:62px;display:block;background:#fff;padding:4px;box-sizing:border-box}
 .qr b{font-family:"Noto Serif KR",serif;font-weight:400;font-size:13px;display:block;line-height:1.4}
-.qr span{font-size:9.6px;color:#74726D;line-height:1.5;display:block;margin-top:3px}
+.qr span{font-size:9.6px;color:rgba(244,241,234,.7);line-height:1.5;display:block;margin-top:3px}
 aside dl{margin:0;display:grid;gap:4px;border-top:1px solid rgba(244,241,234,.22);padding-top:9px}
-aside dl div{display:grid;grid-template-columns:62px 1fr;gap:8px;font-size:10.4px}
+aside dl div{display:grid;grid-template-columns:50px 1fr;gap:6px;font-size:10.2px}
 aside dt{color:rgba(244,241,234,.6)}aside dd{margin:0}
 .routine{border-top:1px solid #16181A;border-bottom:1px solid #DEDBD4;padding:9px 0 8px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
 .routine h2{margin:4px 0 4px;font-family:"Noto Serif KR",serif;font-weight:400;font-size:16px;line-height:1.4}
@@ -172,12 +172,12 @@ def january():
     <span class="lbl">January Challenge</span>
     <h2>2027 New Year<br>Running Challenge</h2>
     <div><span class="big">50<small>KM</small></span><p style="margin-top:8px">한 달간 트레드밀 누적 50km, 새해 첫 목표를 함께 완주합니다. 걷기도 포함됩니다.</p></div>
-    <div class="qr"><img src="{qr_data()}" alt="웰니스 레터 QR 코드"><div><b>QR로 레터 열기</b><span>건강 정보 전문, 5분 루틴 타이머, 챌린지 인증까지 레터에서 진행합니다.</span></div></div>
     <dl>
       <div><dt>기록 인증</dt><dd>1월 1일 ~ 25일</dd></div>
-      <div><dt>시상</dt><dd>누적 거리 1~3위 · 완주자 추첨 5명</dd></div>
+      <div><dt>리워드</dt><dd>완주자 중 추첨<br>3인 증정</dd></div>
       <div><dt>결과 발표</dt><dd>2월 5일</dd></div>
     </dl>
+    <div class="qr"><img src="{qr_data()}" alt="웰니스 레터 QR 코드"><div><b>QR로 레터 열기</b><span>건강 정보, 5분 루틴 타이머, 챌린지 인증까지 레터에서 만나 보세요.</span></div></div>
   </aside>
 </main>
 <section class="routine">
