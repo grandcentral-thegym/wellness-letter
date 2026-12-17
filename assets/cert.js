@@ -28,7 +28,7 @@ box.innerHTML=`
     <label class="file"><input type="file" id="cFile" accept="image/*" capture="environment"><span id="cFileName">${C.photo?"인증 사진 찍기 · 고르기":"사진 추가 (선택)"}</span></label>
     <button class="btn" type="button" id="cSend">${C.type==="count"?"오늘 실천 완료":"인증 올리기"}</button>
     <p class="msg" id="cMsg" aria-live="polite"></p>
-    <p class="small">성함·입주사·인증 기록은 챌린지 운영과 경품 안내에만 사용합니다.</p>
+    <p class="small">성함·입주사·인증 기록은 챌린지 운영과 리워드 안내에만 사용합니다.</p>
   </div>`;
 
 function msg(t,cls){const m=q("#cMsg");m.className="msg"+(cls?" "+cls:"");m.textContent=t}

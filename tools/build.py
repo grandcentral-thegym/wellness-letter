@@ -325,9 +325,8 @@ def guide():
 
 def results(prev, when):
     return sheet("results", "Challenge Results", "지난달 챌린지 결과", f"{prev}<br>결과 발표", "",
-                 "    " + art.fig(art.podium()) + "\n"
-                 + dl([("발표일", when, "웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다."),
-                     ("경품 수령", "The Gym 데스크", "수상하신 분께는 개별로 연락드립니다.")])
+                 dl([("발표일", when, "웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다."),
+                     ("리워드 수령", "The Gym 데스크", "추첨으로 당첨되신 세 분께는 개별로 연락드립니다.")])
                  + '\n    <p class="small">결과는 발표일에 이 페이지에 올라옵니다.</p>')
 
 
@@ -443,7 +442,7 @@ ISSUES.append(dict(
               + '\n    <h3 class="sub-h">인증 사진 예시</h3>\n    ' + art.fig(art.treadmill_screen())
               + "\n" + cert()
               + '\n    <h3 class="sub-h">리워드</h3>\n'
-              + dl([("리워드", "완주자 중 추첨 · 3인 증정", "1월 25일까지 50km를 완주하신 회원 대상")])),
+              + dl([("증정 방식", "완주자 중 추첨 · 3인 증정", "1월 25일까지 50km를 완주하신 회원 대상")])),
         gx(), pt("2027 WINTER PT REWARD", "새해 목표 달성을 위한 1:1 맞춤 PT 프로그램입니다.", winter=True),
         nextissue([("2월호 주제", "과일은 건강식품일까요?", "올바른 과일 섭취법을 소개해 드립니다."),
               ("2월 챌린지", "체지방량 2kg 감량 챌린지", "인바디 측정으로 시작과 끝을 비교합니다.")],
@@ -466,7 +465,7 @@ ISSUES.append(dict(
           ("과일은 운동 후에", "운동 직후는 근육이 에너지를 보충하는 시간입니다."),
           ("바나나에는 그릭 요거트", "탄수화물에 단백질을 더하는 조합입니다."),
           ("사과에는 견과류", "식이섬유와 건강한 지방을 함께 드세요.")],
-    prizes=[("달성자 추첨", "해비치 어메니티 1종", "체지방량 2kg 감량 달성자 중 3명"),
+    prizes=[("리워드", "달성자 중 추첨 · 3인 증정", "2월 말까지 체지방량 2kg 감량에 성공하신 회원 대상"),
             ("결과 발표", "3월 5일", "3월호 웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다.")],
     tiles=[("letter", "Wellness Insight", "과일에 관한<br>오해와 진실", "이달의 건강 정보"),
            ("routine", "Trainer&#8217;s Prescription", "과일, 어떻게<br>먹느냐가 중요합니다", "섭취 원칙 · 시너지 조합"),
@@ -516,8 +515,8 @@ ISSUES.append(dict(
                       ("달성 확인 · 2월 말", ["체지방량 2kg 이상 감량 시 달성으로 인정합니다", "달성하신 분 중에서 추첨합니다"]),
                       ("결과 발표 · 3월 5일", ["3월호 웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다"])])
               + "\n" + cert()
-              + '\n    <h3 class="sub-h">시상</h3>\n'
-              + dl([("달성자 추첨", "해비치 어메니티 1종", "체지방량 2kg 감량 달성자 중 3명")])
+              + '\n    <h3 class="sub-h">리워드</h3>\n'
+              + dl([("증정 방식", "달성자 중 추첨 · 3인 증정", "2월 말까지 체지방량 2kg 감량에 성공하신 회원 대상")])
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>시작과 종료 측정은 동일한 조건(시간대, 공복 여부, 복장)으로 진행합니다.</li><li>The Gym 측정실(4층)의 인바디 결과지만 인정합니다.</li><li>무리한 식사 제한이나 단기간의 급격한 감량은 권장하지 않습니다. 건강 상태에 따라 목표를 조정해 참여해 주시기 바랍니다.</li></ul>'),
         results("New Year Running Challenge", "2월 5일"),
@@ -544,8 +543,7 @@ ISSUES.append(dict(
           ("코브라 자세 15~20초 × 2회", "복부와 가슴 앞쪽을 이완하고 척추를 폅니다."),
           ("운동 전에는 동적 웜업", "정적 스트레칭은 운동을 마친 뒤에 권장합니다."),
           ("반동 없이, 통증 없는 범위에서", "호흡을 유지하며 규칙적으로 실천해 주세요.")],
-    prizes=[("향상도 우수", "해비치 어메니티 1종", "월 8회 이상 실천자 중 향상도 상위 3명"),
-            ("달성자 추첨", "해비치 어메니티 1종", "최종 목표 달성 회원 중 추첨"),
+    prizes=[("리워드", "달성자 중 추첨 · 3인 증정", "3월 말까지 최종 목표를 달성하신 회원 대상"),
             ("결과 발표", "4월 5일", "4월호 웰니스 레터와 The Gym 데스크 공지를 통해 안내해 드립니다.")],
     tiles=[("letter", "Wellness Insight", "유연성, 왜<br>관리해야 할까요?", "유연성의 이해 · Q&amp;A"),
            ("routine", "Trainer&#8217;s Prescription", "트레이너 처방<br>스트레칭 3선", "나비 · 체전굴 · 코브라"),
@@ -600,9 +598,8 @@ ISSUES.append(dict(
                     ("측정 항목", "손끝과 바닥 사이 거리 (cm)", "손바닥이 바닥에 닿으면 목표 달성으로 기록합니다."),
                     ("측정 도구", "요가 매트 · 줄자 · 스마트폰", "사진 촬영으로 기록을 남깁니다."),
                     ("측정 원칙", "동일한 자세와 기준", "최초와 최종 측정에 같은 자세와 기준을 적용합니다.")])
-              + '\n    <h3 class="sub-h">시상</h3>\n'
-              + dl([("향상도 우수", "해비치 어메니티 1종", "월 8회 이상 실천자 중 향상도 상위 3명"),
-                    ("달성자 추첨", "해비치 어메니티 1종", "최종 목표 달성 회원 중 추첨")])
+              + '\n    <h3 class="sub-h">리워드</h3>\n'
+              + dl([("증정 방식", "달성자 중 추첨 · 3인 증정", "3월 말까지 최종 목표를 달성하신 회원 대상")])
               + '\n    <h3 class="sub-h">유의 사항</h3>\n'
               + '    <ul class="rules"><li>측정 전 가벼운 준비운동을 실시합니다.</li><li>무릎을 굽히거나 반동을 이용하지 않습니다.</li><li>통증이 발생하면 즉시 중단해 주세요.</li><li>개인별 신체 조건에 따라 유연성에는 차이가 있으므로 무리한 동작은 삼가 주시기 바랍니다.</li></ul>'),
         results("Body Reset Challenge", "3월 5일"),
@@ -678,7 +675,7 @@ def issue_page(it):
     return (head(f"The Gym 웰니스 레터 {it['ko']}", 1, guard, intro=intro) + f"""
 <main class="wrap deck">
   <!-- The front page is read sideways: two pages in a row, moved with a swipe, the arrows, the tabs or the arrow keys. -->
-  <div class="dk-nav" id="dkNav"><button type="button" class="dk-prev" aria-label="이전 장">‹</button><div class="dk-tabs" role="tablist"><button type="button" role="tab">표지 · 오늘</button><button type="button" role="tab">차례 · 경품</button></div><span class="dk-count" aria-hidden="true"></span><button type="button" class="dk-next" aria-label="다음 장">›</button></div>
+  <div class="dk-nav" id="dkNav"><button type="button" class="dk-prev" aria-label="이전 장">‹</button><div class="dk-tabs" role="tablist"><button type="button" role="tab">표지 · 오늘</button><button type="button" role="tab">차례 · 리워드</button></div><span class="dk-count" aria-hidden="true"></span><button type="button" class="dk-next" aria-label="다음 장">›</button></div>
   <div class="dk-track" id="deck">
   <section class="dk-slide">
   <section class="cover">
@@ -708,7 +705,7 @@ def issue_page(it):
     <div class="td" id="tdTip"><span class="lbl">Today&#8217;s Tip</span><span class="td-t">오늘의 한 가지</span><b></b><span></span></div>
   </section>
   </div>
-  <button type="button" class="dk-hint" data-dk="1">이번 호 차례와 경품 <i aria-hidden="true">→</i></button>
+  <button type="button" class="dk-hint" data-dk="1">이번 호 차례와 리워드 <i aria-hidden="true">→</i></button>
   </section>
   <section class="dk-slide">
 
@@ -717,7 +714,7 @@ def issue_page(it):
 {tiles}
   </nav>
 
-  <div class="sec-head"><span class="lbl">Rewards</span><span class="hint">이달의 경품</span></div>
+  <div class="sec-head"><span class="lbl">Rewards</span><span class="hint">이달의 리워드</span></div>
   <div class="rewards">
 {prizes}
   </div>
